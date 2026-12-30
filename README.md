@@ -9,6 +9,7 @@ Site da loja: catálogo por categoria, página de cada peça, sacola, cupons e p
 3. Cada mudança entra numa lista. Em **Salvar e atualizar a loja**, tudo vai para o site de uma vez.
 
 Banho, pedra, tamanho e garantia vazios aparecem como "A informar". Em **Peças**, o filtro **Falta informação** mostra o que completar.
+O banho é um texto só, em **Loja e cupons**, e aparece em todas as peças. Preencha o banho na peça só se ela for diferente.
 Vários tamanhos: escreva `14, 16, 18` e a cliente escolhe antes de comprar.
 
 ## Antes de publicar
@@ -27,6 +28,7 @@ Vários tamanhos: escreva `14, 16, 18` e a cliente escolhe antes de comprar.
 | `css/loja.css`, `css/vitrine.css`, `css/produto.css` | Visual. Cores no topo de `loja.css` |
 | `js/loja.js` | Loja, sacola e painel. Cores das categorias em `TEMAS` |
 | `js/efeitos.js` | Animações |
+| `imagens/fotos/` | Fotos reais das peças |
 | `imagens/pecas/` | Ilustrações feitas para o site (não são fotos de produtos) |
 | `imagens/logo-oficial.jpg` | Logo oficial, arquivo original da loja |
 | `imagens/logo-*.webp` | Logo oficial recortado para fundo claro e escuro |

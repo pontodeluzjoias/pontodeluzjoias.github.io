@@ -153,9 +153,9 @@ body.na-ficha .faixa{display:none}
 .tag.off{font-size:.86rem;text-transform:none;letter-spacing:0;border-radius:0 0 var(--r) var(--r)}
 .fav{width:44px;height:44px;display:grid;place-items:center;background:none;box-shadow:none;color:var(--t)}
 .fav svg{fill:none;transition:fill .2s,transform .3s}.fav:hover svg{transform:scale(1.12)}
-.fav[aria-pressed=true]{background:none;color:var(--p)}.fav[aria-pressed=true] svg{fill:currentColor}
+.fav[aria-pressed=true]{color:var(--p)}.f-cena~.fav{background:#ffffffe0}.fav[aria-pressed=true] svg{fill:currentColor}
 .vermais{display:flex;justify-content:center;margin-top:40px}.vermais .btn{min-width:240px}
-@media(max-width:560px){.grade{grid-template-columns:1fr 1fr;gap:28px 12px}.card .img img{padding:14px}.info h3{font-size:1rem}.mini-ficha{font-size:.82rem}.mini-ficha div{gap:6px}.selo{font-size:.72rem}.info .btn{padding:0 6px;font-size:.86rem}.info .btn svg{display:none}}
+@media(max-width:560px){.grade{grid-template-columns:1fr 1fr;gap:28px 12px}.card .img img{padding:14px}.card .f-cena img{padding:0}.info h3{font-size:1rem}.mini-ficha{font-size:.82rem}.mini-ficha div{gap:6px}.selo{font-size:.72rem}.info .btn{padding:0 6px;font-size:.86rem}.info .btn svg{display:none}}
 
 /* ===== PASSOS: UMA CORRENTE COM QUATRO PONTOS ===== */
 .como{margin-top:96px;padding:80px 0 84px;background:var(--pl)}

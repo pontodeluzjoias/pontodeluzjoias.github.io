@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-29",
+  "atualizadoEm": "2026-12-30",
   "config": {
     "loja": "Ponto de Luz Semijoias",
     "whatsapp": "5511986058106",
@@ -15,16 +15,81 @@
     },
     "pagamentos": [],
     "garantiaTexto": "",
-    "cuidados": "Guarde cada peça separada e seca. Evite contato com perfume, creme, produtos de limpeza, piscina e mar. Limpe com flanela macia.",
+    "cuidados": "",
     "beneficio": {
       "ativo": false,
       "minimoCentavos": 10000,
       "texto": "Faltam {valor} para ganhar seu benefício!"
     },
-    "previa": true
+    "previa": true,
+    "banho": "Prata 925 em 30 milésimos",
+    "banhoTexto": "Verniz: Sim\nDurabilidade: Alta\nHipoalergênico: Sim\nNíquel free: Sim\n\nNossas semijoias banhadas a prata são hipoalergênicas, sendo ideais para pessoas com peles sensíveis e/ou alérgicas a outros metais. Elas foram feitas para oferecer conforto e segurança, permitindo que você use sem preocupações."
   },
   "cupons": [],
   "produtos": [
+    {
+      "id": "choker-em-v-luz",
+      "nome": "Choker em V Luz",
+      "categoria": "colares",
+      "banho": "",
+      "pedra": "",
+      "tamanho": "30 cm de circunferência",
+      "garantia": "",
+      "tags": [],
+      "precoCentavos": 0,
+      "precoConfirmado": false,
+      "descricao": "Circunferência: 30 cm",
+      "foto": "imagens/fotos/choker-v-luz.webp",
+      "fotos": [
+        "imagens/fotos/choker-v-luz-2.webp"
+      ],
+      "emEstoque": true,
+      "destaque": false,
+      "novo": false,
+      "maisVendido": false
+    },
+    {
+      "id": "colar-pedras-claras",
+      "nome": "Colar de pedras claras (nome provisório)",
+      "categoria": "colares",
+      "banho": "",
+      "pedra": "",
+      "tamanho": "35 cm + 5 cm de extensor",
+      "garantia": "",
+      "tags": [],
+      "precoCentavos": 0,
+      "precoConfirmado": false,
+      "descricao": "Medidas: 35 cm + 5 cm de extensor",
+      "foto": "imagens/fotos/colar-pedras-claras.webp",
+      "fotos": [
+        "imagens/fotos/colar-pedras-claras-2.webp"
+      ],
+      "emEstoque": true,
+      "destaque": false,
+      "novo": false,
+      "maisVendido": false
+    },
+    {
+      "id": "pulseira-riviera",
+      "nome": "Pulseira Riviera",
+      "categoria": "pulseiras",
+      "banho": "A confirmar",
+      "pedra": "",
+      "tamanho": "16 cm + 5 cm de extensor",
+      "garantia": "",
+      "tags": [],
+      "precoCentavos": 0,
+      "precoConfirmado": false,
+      "descricao": "A Pulseira Riviera é um acessório deslumbrante que combina elegância e modernidade. Com uma sequência de pedras brilhantes dispostas em um design sofisticado, essa pulseira traz um toque de glamour a qualquer look. Adicione um toque de sofisticação ao seu estilo, usando-a sozinha ou combinada com outras peças para um visual ainda mais impactante.\n\nMedidas: 16 cm + 5 cm de extensor",
+      "foto": "imagens/fotos/pulseira-riviera.webp",
+      "fotos": [
+        "imagens/fotos/pulseira-riviera-2.webp"
+      ],
+      "emEstoque": true,
+      "destaque": false,
+      "novo": false,
+      "maisVendido": false
+    },
     {
       "id": "brinco-argola",
       "nome": "Argola com pontos de luz",
@@ -76,25 +141,6 @@
       "precoConfirmado": false,
       "descricao": "",
       "foto": "imagens/pecas/anel-solitario.webp",
-      "emEstoque": true,
-      "destaque": false,
-      "novo": false,
-      "maisVendido": false,
-      "exemplo": true
-    },
-    {
-      "id": "pulseira-riviera",
-      "nome": "Pulseira riviera",
-      "categoria": "pulseiras",
-      "banho": "",
-      "pedra": "",
-      "tamanho": "",
-      "garantia": "",
-      "tags": [],
-      "precoCentavos": 0,
-      "precoConfirmado": false,
-      "descricao": "",
-      "foto": "imagens/pecas/pulseira-riviera.webp",
       "emEstoque": true,
       "destaque": false,
       "novo": false,
