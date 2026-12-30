@@ -13,10 +13,11 @@ O banho é um texto só, em **Loja e cupons**, e aparece em todas as peças. Pre
 Toda peça aparece como **Por encomenda**. Para mudar, edite a peça e marque **Pronta entrega**. O aviso da página inicial fica em **Loja e cupons**.
 Vários tamanhos: escreva `14, 16, 18` e a cliente escolhe antes de comprar.
 
-## Antes de publicar
+## No ar
 
-- Preencher pagamento, garantia e trocas e, se houver, endereço de retirada em **Loja e cupons**.
-- Em `catalogo.json`, trocar `"previa": true` por `"previa": false`.
+Endereço: https://pontodeluzjoias.github.io (GitHub Pages, branch `main`).
+
+- Pagamento, garantia e trocas e endereço de retirada ficam em **Loja e cupons**. Vazio não aparece no site.
 - Com domínio próprio, preencher `REPO_FIXO` no começo de `js/loja.js`.
 
 ## Arquivos
