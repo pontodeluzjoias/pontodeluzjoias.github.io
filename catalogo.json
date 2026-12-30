@@ -44,7 +44,7 @@
       "fotos": [
         "imagens/fotos/choker-v-luz-2.webp"
       ],
-      "emEstoque": false,
+      "emEstoque": true,
       "destaque": false,
       "novo": false,
       "maisVendido": false,
@@ -59,7 +59,7 @@
       "tamanho": "35 cm + 5 cm de extensor",
       "garantia": "",
       "tags": [],
-      "precoCentavos": 12000,
+      "precoCentavos": 9000,
       "precoConfirmado": true,
       "descricao": "Medidas: 35 cm + 5 cm de extensor",
       "foto": "imagens/fotos/colar-pedras-claras.webp",
