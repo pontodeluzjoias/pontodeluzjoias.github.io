@@ -388,7 +388,7 @@ function entrar(lembrar){S.adm=true;try{sessionStorage.setItem('pdl:adm','1')}ca
 async function sair(){if(S.dirty&&!await confirmar('Você começou a cadastrar uma peça e não salvou. Sair mesmo assim?'))return;S.dirty=false;S.adm=false;S.prev=false;S.altOpen=false;try{sessionStorage.removeItem('pdl:adm')}catch(e){}LS.del('adm');trocaEndereco(location.pathname);atualizar()}
 function barra(){const b=$('#prevbar');let h='';if(RESERVA&&!S.adm)h='Não conseguimos carregar a lista mais nova agora. Preços e estoque são confirmados no WhatsApp.';if(S.prev)h='Você está vendo a loja como a cliente vai ver (com suas mudanças). <button class="mini" data-act="admback">Voltar ao painel</button>';else if(S.adm&&naoPublicado()&&$('#adm').hidden)h='● Há mudanças que ainda não estão no site. <button class="mini" data-act="admback">Abrir painel</button>';b.innerHTML=h;b.hidden=!h}
 function atualizar(){rVitrine();if(S.ficha)rFicha();adm();barra()}
-const enviadoRecente=()=>{const e=LS.get('enviado',null);const atual=JSON.stringify(S.draft||S.pub);return !!(e&&Date.now()-e.em<15*60e3&&e.h===atual)};
+const enviadoRecente=()=>{const e=LS.get('enviado',null);return !!(e&&e.ok&&Date.now()-e.em<15*60e3&&JSON.stringify(e.cat)===JSON.stringify(S.draft||S.pub))};
 function contaMudancas(){return alteracoes().length}
 /* Ícones do painel (desenho de linha, combinam com as fontes) */
 const AI=(()=>{const s=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';return{
@@ -441,16 +441,16 @@ function desfazer(k){if(!S.draft)return;const d=S.draft,pub=S.pub;
  else{const id=k.slice(2),o=pub.produtos.find(p=>p.id===id),i=d.produtos.findIndex(p=>p.id===id);
   if(!o){if(i>=0)d.produtos.splice(i,1)}else if(i>=0)d.produtos[i]=clone(o);else d.produtos.splice(Math.min(pub.produtos.indexOf(o),d.produtos.length),0,clone(o))}
  if(!alteracoes().length){S.draft=null;LS.del('draft');LS.del('base')}else salvarDraft();toast('Alteração desfeita.','ok');atualizar()}
-/* Depois que tudo foi para o site, a lista começa do zero */
-function concluirEnvio(){LS.del('base');const novo=clone(S.draft||S.pub);LS.set('enviado',{em:Date.now(),h:JSON.stringify(novo),cat:novo,antes:JSON.stringify(S.pub)});S.pub=novo;S.draft=null;LS.del('draft');S.altOk=true;S.altOpen=true;atualizar()}
+/* Só é chamada depois de conferir que o repositório recebeu tudo (ok:true). Aí a lista começa do zero. */
+function concluirEnvio(antes){LS.del('base');const novo=clone(S.draft||S.pub);LS.set('enviado',{em:Date.now(),ok:true,cat:novo,antes:JSON.stringify(antes||S.pub)});S.recup=0;S.pub=novo;S.draft=null;LS.del('draft');S.altOk=true;S.altOpen=true;atualizar()}
 function abrirAlt(){S.altOk=false;S.altOpen=true;const el=$('#altp');if(!el)return;el.innerHTML=altHTML();el.hidden=false;void el.offsetWidth;el.classList.add('on');setTimeout(()=>{const b=el.querySelector('.ap-gv-cab .ap-ib');if(b)b.focus()},60)}
 function fecharAlt(ja){S.altOpen=false;S.altOk=false;const el=$('#altp');if(!el)return;el.classList.remove('on');if(ja)el.hidden=true;else setTimeout(()=>{if(!S.altOpen)el.hidden=true},280)}
 function altHTML(){const A=alteracoes(),tk=LS.get('ghtoken',''),n=A.length;let corpo;
- if(S.altOk&&!n)corpo='<div class="alt-ok"><span class="alt-selo">'+AI.check+'</span><h3>Loja atualizada!</h3><p>Em 1 a 2 minutos as clientes já veem tudo no site. A sua lista de alterações começou do zero.</p><button class="btn" data-act="fechalt">Continuar</button></div>';
+ if(S.altOk&&!n)corpo='<div class="alt-ok"><span class="alt-selo">'+AI.check+'</span><h3>Loja atualizada!</h3><p>Conferi: o site recebeu tudo. Em alguns minutos as clientes já veem. A sua lista de alterações começou do zero.</p><button class="btn" data-act="fechalt">Continuar</button></div>';
  else if(!n)corpo='<div class="alt-vazio"><span class="alt-selo">'+AI.lista+'</span><h3>Nenhuma alteração</h3><p>Quando você mudar um preço, colocar uma promoção ou adicionar uma peça, a mudança aparece aqui até você salvar.</p></div>';
  else corpo='<ul class="alt-l">'+A.map((x,i)=>'<li class="alt-i t-'+x.t+'" style="--i:'+i+'">'+(x.foto!=null?'<img src="'+esc(safeFoto(x.foto))+'" alt="" onerror="this.onerror=null;this.src=\''+SEMFOTO+'\'">':'<span class="alt-ic">'+(x.t==='cupom'?AI.cupom:AI.loja)+'</span>')+'<div class="alt-tx"><span class="alt-tipo">'+({novo:'Novo',promo:'Promoção',edit:'Alterado',del:'Apagado',loja:'Loja',cupom:'Cupons'})[x.t]+'</span><b>'+esc(x.tit)+'</b>'+x.lin.map(l=>'<small>'+esc(l)+'</small>').join('')+'</div><button class="alt-des" data-act="desfazer" data-v="'+esc(x.k)+'" aria-label="Desfazer: '+esc(x.tit)+'">'+AI.desfazer+'<span>Desfazer</span></button></li>').join('')+'</ul>';
- const pe=n&&!GH?AINDANAO:n?(tk?'<button class="btn grande ap-salvar" data-act="pubauto" id="pubauto">'+AI.nuvem+' Salvar e atualizar a loja</button><p class="hint" id="pubmsg" aria-live="polite">Tudo desta lista vai para o site de uma vez.</p><details class="mais"><summary>Não funcionou? Fazer do jeito manual</summary>'+passosManuais()+'<button class="btn alt" data-act="pubmanualok">'+AI.check+' Já enviei, limpar a lista</button></details>'
-   :'<p class="alt-tit">Mandar para o site em 2 passos</p><div class="alt-2"><button class="btn" data-act="exp">'+AI.down+' 1. Baixar arquivo</button><a class="btn" href="'+REPO+'/upload/'+RAMO+'" target="_blank" rel="noopener">'+AI.up+' 2. Enviar no GitHub</a></div><p class="hint">No GitHub, escolha o arquivo “catalogo.json” baixado e toque em “Commit changes”.</p><button class="btn grande ap-salvar" data-act="pubmanualok">'+AI.check+' Já enviei, limpar a lista</button>'):'';
+ const pe=n&&!GH?AINDANAO:n?(tk?'<button class="btn grande ap-salvar" data-act="pubauto" id="pubauto">'+AI.nuvem+' Salvar e atualizar a loja</button><p class="hint" id="pubmsg" aria-live="polite">Tudo desta lista vai para o site de uma vez.</p><details class="mais"><summary>Não funcionou? Outros jeitos</summary>'+semChave()+'</details>'
+   :'<p class="ap-alerta">'+AI.alerta+'<span><b>As clientes ainda não veem estas mudanças.</b> Elas estão guardadas só neste aparelho.</span></p>'+semChave()):'';
  return '<div class="fundo" data-act="fechalt"></div><aside class="ap-gv-in" role="dialog" aria-modal="true" aria-label="Suas alterações"><div class="ap-gv-cab"><div><h2>Suas alterações</h2><p>'+(n?n+(n===1?' mudança guardada neste aparelho':' mudanças guardadas neste aparelho'):'Nada esperando para ir ao site')+'</p></div><button class="ap-ib" data-act="fechalt" aria-label="Fechar">'+AI.x+'</button></div>'
  +(RESERVA?'<p class="ap-alerta">'+AI.alerta+'<span>Não consegui ler a lista que está no site agora. Feche e abra de novo daqui a pouco antes de salvar.</span></p>':'')
  +'<div class="ap-gv-corpo">'+corpo+'</div>'+(pe?'<div class="ap-gv-pe">'+pe+'</div>':'')+'</aside>'}
@@ -469,7 +469,7 @@ function adm(){const root=$('#adm');root.hidden=!S.adm||S.prev;$('#hub').hidden=
  root.innerHTML='<div class="ap"><header class="ap-top"><div class="ap-marca">'+marca3('ap-logo')+'<span class="ap-tag">Painel da loja</span></div><div class="ap-acoes"><button class="ap-ib" data-act="prevon">'+AI.olho+'<span>Ver loja</span></button><button class="ap-ib" data-act="sair">'+AI.sair+'<span>Sair</span></button></div></header>'
  +'<nav class="ap-abas" role="tablist" aria-label="Partes do painel">'+ABAS.map(a=>'<button role="tab" aria-selected="'+(a[0]===ab)+'" class="'+(a[0]===ab?'on':'')+'" data-act="aba" data-v="'+a[0]+'">'+AI[a[2]]+'<span>'+a[1]+'</span></button>').join('')+'</nav>'
  +'<main class="ap-main" tabindex="-1">'+(RESERVA?'<p class="ap-alerta">'+AI.alerta+'<span><b>Não consegui ler a lista que está no site agora</b> (internet fraca ou site fora do ar). Feche e abra de novo daqui a pouco antes de mudar preços.</span></p>':'')
- +'<div class="ap-pag'+(nova?' entra':'')+'">'+pagina(ab,c)+'</div></main>'
+ +(S.recup&&n?'<p class="ap-alerta">'+AI.alerta+'<span><b>Encontrei mudanças que não tinham chegado ao site.</b> Elas voltaram para a sua lista. Toque em “Revisar e salvar”, confira e envie.</span></p>':'')+'<div class="ap-pag'+(nova?' entra':'')+'">'+pagina(ab,c)+'</div></main>'
  +'<button class="ap-cesta'+(n?' tem':'')+(cresceu?' pulo':'')+'" data-act="alt"><span class="ap-cesta-ic">'+AI.lista+(n?'<i>'+n+'</i>':'')+'</span><span class="ap-cesta-tx"><b>'+(n?n+(n===1?' alteração':' alterações'):env?'Site atualizando':'Nenhuma alteração')+'</b><small>'+(n?'Revisar e salvar':env?'Em 1 a 2 minutos':'Tudo igual ao site')+'</small></span>'+(n?'<span class="ap-cesta-ir">'+AI.seta+'</span>':'')+'</button></div>'
  +'<button class="ap-topo'+(st>500&&!nova?' on':'')+'" data-act="topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>'
  +'<div id="altp" class="ap-gv'+(S.altOpen?' on':'')+'"'+(S.altOpen?'':' hidden')+'>'+(S.altOpen?altHTML():'')+'</div>';
@@ -559,7 +559,7 @@ function salvarCfg(){const v=i=>$('#g_'+i).value.trim(),er={};if(!v('loja'))er.l
  const m=toCents(v('bmin'));if(isNaN(m))return toast('Valor mínimo do benefício inválido.','err');ensureDraft();const antes=clone(S.draft.config),cep=v('cep').replace(/\D/g,'');
  S.draft.config={...S.draft.config,loja:v('loja'),whatsapp:v('whatsapp'),banner:v('banner'),sub:v('sub'),fazEntrega:$('#g_ent').checked,entregaTexto:v('entxt'),encomendaTexto:v('enc'),garantiaTexto:v('gar'),banho:v('banho'),banhoTexto:v('bantx'),cuidados:v('cui'),pagamentos:[...document.querySelectorAll('#gform [data-pg]')].filter(x=>x.checked).map(x=>x.dataset.pg),instagram:v('insta').replace(/^@/,''),retirada:{endereco:v('end'),cep:cep?cep.slice(0,5)+'-'+cep.slice(5):''},beneficio:{ativo:$('#g_bat').checked,minimoCentavos:m,texto:v('btxt')||'Faltam {valor} para ganhar seu benefício!'}};
  if(!salvarDraft()){S.draft.config=antes;return}S.dirty=false;toast('Dados da loja salvos!','ok');atualizar()}
-function blocoCopia(){const b=LS.get('backup',null);return '<div class="pilha"><button class="btn alt" data-act="expbkp">Guardar uma cópia no aparelho</button><label class="btn alt" for="impf">Usar uma cópia guardada</label><input type="file" id="impf" class="escondido" accept="application/json,.json"><div id="imperr" class="err" role="alert"></div>'
+function blocoCopia(){const b=LS.get('backup',null);return '<div class="pilha"><button class="btn alt" data-act="expbkp">Guardar uma cópia no aparelho</button><label class="btn alt" for="impf">Usar uma cópia guardada</label><input type="file" id="impf" class="escondido" accept="application/json,.json,text/plain,.txt"><div id="imperr" class="err" role="alert"></div>'
  +'<button class="btn alt" data-act="bkprestore"'+(b?'':' disabled')+'>Voltar como estava antes'+(b?' ('+esc(new Date(b.em).toLocaleDateString('pt-BR'))+')':'')+'</button>'
  +'<button class="btn alt danger" data-act="descartar"'+(S.draft?'':' disabled')+'>Desfazer tudo que não foi para o site</button></div>'}
 function salvarLoja(){abrirAlt()}
@@ -567,9 +567,10 @@ function salvarLoja(){abrirAlt()}
 /* ===== 8. SALVAR E ATUALIZAR LOJA (envio para o site) ===== */
 const GH=(()=>{const m=REPO.match(/github\.com\/([^/]+)\/([^/#?]+)/);return m?{dono:m[1],repo:m[2]}:null})();
 const AINDANAO='<p class="ap-estado">Disponível depois que o site for publicado. Nesta prévia, as mudanças ficam só neste aparelho.</p>';
+/* Sem envio automático: mandar o arquivo para quem cuida do site é o jeito mais simples */
+function semChave(){return '<button class="btn grande ap-salvar" data-act="sharefile">'+AI.up+' Mandar para quem cuida do site</button><p class="hint">Escolha o WhatsApp e envie o arquivo. A lista continua aqui até as mudanças aparecerem no site.</p><details class="mais"><summary>Tenho acesso ao GitHub</summary>'+passosManuais()+'</details><button class="btn alt" data-act="pubmanualok" id="pubconf">'+AI.check+' Conferir se já chegou ao site</button><p class="hint" id="confmsg" aria-live="polite"></p>'}
 function passosManuais(){return '<ol class="passos grande"><li><b>Toque para baixar o arquivo da loja.</b><button class="btn" data-act="exp">'+AI.down+' Baixar arquivo da loja</button></li>'
- +'<li><b>Abra a página de envio, escolha o arquivo “catalogo.json” que baixou e toque no botão verde “Commit changes”.</b><a class="btn" href="'+REPO+'/upload/'+RAMO+'" target="_blank" rel="noopener">'+AI.up+' Abrir página de envio</a></li></ol>'
- +(navigator.canShare?'<p class="hint">Prefere que outra pessoa envie? <button class="lnk" data-act="sharefile">Mandar o arquivo pelo WhatsApp</button></p>':'')}
+ +'<li><b>Abra a página de envio, escolha o arquivo “catalogo.json” que baixou e toque no botão verde “Commit changes”.</b><a class="btn" href="'+REPO+'/upload/'+RAMO+'" target="_blank" rel="noopener">'+AI.up+' Abrir página de envio</a></li></ol>'}
 function blocoChave(){if(!GH)return AINDANAO;const tk=LS.get('ghtoken','');return '<p class="ap-estado '+(tk?'ok':'')+'">'+(tk?AI.check+' Ligado neste aparelho':'Desligado neste aparelho')+'</p><details class="mais"'+(tk?'':' open')+'><summary>'+(tk?'Trocar a chave':'Como ligar')+'</summary><p class="hint">Configuração feita uma vez, por quem cuida do site.</p>'
  +'<ol class="passos"><li>No GitHub, crie um <b>token fine-grained</b> com dono <b>'+esc(GH.dono)+'</b>, só para o repositório <b>'+esc(GH.repo)+'</b>, com <b>Contents: Read and write</b>.</li><li>Cole abaixo e toque em <b>Testar e guardar</b>. Fica guardado só neste aparelho.</li></ol>'
  +'<a class="btn alt s" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Abrir página do token</a><form id="tkform" novalidate><div class="fld"><label for="tk">Token</label><input id="tk" type="password" autocomplete="off" value="'+esc(tk)+'" placeholder="github_pat_…"><small class="err" id="tkerr"></small></div><div class="acts"><button class="btn" type="submit">Testar e guardar</button>'+(tk?'<button type="button" class="btn alt danger" data-act="tkdel">Desligar</button>':'')+'</div></form></details>'}
@@ -577,8 +578,16 @@ async function gh(path,opt){const tk=LS.get('ghtoken','');opt=opt||{};const r=aw
  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()}
 const b64=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)};
 async function shaDe(path){try{return (await gh('/contents/'+path+'?ref='+RAMO)).sha}catch(e){if(e.status===404)return null;throw e}}
-async function lerSite(){const j=await gh('/contents/catalogo.json?ref='+RAMO);if(j&&j.content){const t=new TextDecoder().decode(Uint8Array.from(atob(String(j.content).replace(/\s/g,'')),c=>c.charCodeAt(0)));return JSON.parse(t)}
- /* arquivo grande: o GitHub não manda o conteúdo junto; lê direto do site */const r=await fetch('catalogo.json?v='+Date.now(),{cache:'no-store'});return r.json()}
+/* Lê o catálogo que está mesmo no repositório (não a cópia do site, que demora). O repositório é público: se a chave falhar, lê sem ela. */
+async function lerSite(){const ler=tk=>fetch('https://api.github.com/repos/'+GH.dono+'/'+GH.repo+'/contents/catalogo.json?ref='+RAMO,{cache:'no-store',headers:Object.assign({Accept:'application/vnd.github.raw+json'},tk?{Authorization:'Bearer '+tk}:{})});
+ const tk=LS.get('ghtoken','');let r=await ler(tk);if(!r.ok&&tk)r=await ler('');if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}return r.json()}
+/* Compara o que está no repositório com o que está neste aparelho. Só limpa a lista se não faltar nada; senão, guarda o que falta. */
+async function conferirEnvio(){const site=await lerSite();if(!validate(site).ok)throw new Error('catálogo inválido');if(!S.draft)return true;const antes=S.pub;
+ S.draft=juntar(LS.get('base',null)||S.pub,S.draft,site);S.pub=site;LS.set('base',site);salvarDraft();
+ if(alteracoes().length)return false;concluirEnvio(antes);return true}
+async function conferirManual(){const b=$('#pubconf'),m=$('#confmsg');if(b)b.disabled=true;if(m)m.textContent='Conferindo no site…';let t;
+ try{if(await conferirEnvio())return toast('Conferi: o site recebeu tudo!','ok');t='Ainda não chegou ao site. Nada foi apagado: as mudanças que faltam continuam nesta lista.';atualizar()}catch(e){t='Não consegui conferir agora. Tente de novo daqui a pouco. Nada foi apagado.'}
+ const b2=$('#pubconf'),m2=$('#confmsg');if(b2)b2.disabled=false;if(m2)m2.textContent=t;toast(t,'err')}
 async function putArq(path,conteudo64,msg){for(let t=0;t<2;t++){const sha=await shaDe(path);try{return await gh('/contents/'+path,{method:'PUT',body:JSON.stringify(Object.assign({message:msg,content:conteudo64,branch:RAMO},sha?{sha}:{}))})}catch(e){if(e.status!==409||t)throw e}}}
 async function publicarDireto(){const bt=$('#pubauto'),msg=$('#pubmsg'),diz=m=>{if(msg)msg.textContent=m};if(!S.draft||!naoPublicado())return;
  const v=validate(S.draft);if(!v.ok)return toast('Algo no catálogo precisa de ajuste: '+v.erros[0],'err');if(bt)bt.disabled=true;
@@ -586,15 +595,17 @@ async function publicarDireto(){const bt=$('#pubauto'),msg=$('#pubmsg'),diz=m=>{
   const ehNova=f=>/^data:image\//.test(f||''),fotos=S.draft.produtos.flatMap(p=>[ehNova(p.foto)?[p,-1]:null].concat((p.fotos||[]).map((f,j)=>ehNova(f)?[p,j]:null)).filter(Boolean));for(let i=0;i<fotos.length;i++){const [p,j]=fotos[i],dado=j<0?p.foto:p.fotos[j],ext=/^data:image\/png/.test(dado)?'png':/^data:image\/webp/.test(dado)?'webp':'jpg',cam='imagens/fotos/'+p.id+'-'+Date.now().toString(36)+(j<0?'':'-'+(j+2))+'.'+ext;
    diz('Enviando foto '+(i+1)+' de '+fotos.length+'…');await putArq(cam,dado.split(',')[1],'Foto: '+p.nome);if(j<0)p.foto=cam;else p.fotos[j]=cam;salvarDraft()}
   diz('Enviando peças e preços…');S.draft.atualizadoEm=hoje();await putArq('catalogo.json',b64(JSON.stringify(S.draft,null,2)+'\n'),'Atualiza a loja pelo painel ('+hoje()+')');
-  salvarDraft();concluirEnvio();toast('A loja vai atualizar em 1 a 2 minutos.','ok')}
- catch(e){if(bt)bt.disabled=false;const m=e.status===401?'A chave do envio automático venceu ou foi apagada. Peça para quem cuida do site criar outra, ou use o jeito manual abaixo.':e.status===403?'A chave do envio automático ainda não tem permissão para mudar o site (pode estar esperando aprovação). Peça para quem cuida do site conferir, ou use o jeito manual abaixo.':e.status===404?'Não achei o site no GitHub. Confira a chave do envio automático, ou use o jeito manual abaixo.':'Não foi possível enviar agora. Confira a internet e tente de novo. Nada foi perdido.';diz(m);toast(m,'err')}}
+  salvarDraft();diz('Conferindo se chegou…');if(!await conferirEnvio()){const e=new Error('não chegou');e.falta=true;throw e}toast('Conferi: o site recebeu tudo!','ok')}
+ catch(e){if(bt)bt.disabled=false;const m=e.falta?'O site ainda não mostrou tudo o que foi enviado. Nada foi apagado: toque de novo para tentar outra vez.':e.status===401?'A chave do envio automático venceu ou foi apagada. Peça para quem cuida do site criar outra, ou use os outros jeitos abaixo.':e.status===403?'A chave do envio automático ainda não tem permissão para mudar o site (pode estar esperando aprovação). Peça para quem cuida do site conferir, ou use os outros jeitos abaixo.':e.status===404?'Não achei o site no GitHub. Confira a chave do envio automático, ou use os outros jeitos abaixo.':'Não foi possível enviar agora. Confira a internet e tente de novo. Nada foi perdido.';atualizar();diz(m);const x=$('#pubmsg');if(x)x.textContent=m;toast(m,'err')}}
 async function testarChave(){const v=$('#tk').value.trim(),er=$('#tkerr');er.textContent='';if(!v){er.textContent='Cole o token.';return}const antes=LS.get('ghtoken','');LS.set('ghtoken',v);er.textContent='Testando…';
  try{await gh('');/* Testa a escrita de verdade: cria um pedacinho solto no repositório (não muda nenhum arquivo do site) */
   await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:'teste do painel',encoding:'utf-8'})});er.textContent='';toast('Envio automático ligado neste aparelho!','ok');adm()}
  catch(e){if(antes)LS.set('ghtoken',antes);else LS.del('ghtoken');er.textContent=e.status===401?'Token inválido ou vencido. Crie outro e cole aqui.':e.status===403||e.status===404?'Este token ainda não consegue alterar o repositório '+GH.dono+'/'+GH.repo+'. Confira: (1) em Repository access, o repositório está escolhido; (2) em Contents, está Read and write; (3) se a organização pede aprovação, aprove em github.com/organizations/'+GH.dono+'/settings/personal-access-token-requests.':'Não foi possível testar agora. Confira a internet.'}}
 function baixar(nome,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 async function exportar(bk){if(!bk&&S.draft){try{const r=await fetch('catalogo.json?v='+Date.now(),{cache:'no-store'});const site=await r.json();if(validate(site).ok&&JSON.stringify(site)!==JSON.stringify(S.pub)){S.draft=juntar(LS.get('base',null)||S.pub,S.draft,site);S.pub=site;LS.set('base',site);salvarDraft()}}catch(e){}}const c=S.draft||S.pub,v=validate(c);if(!v.ok)return toast('Algo no catálogo precisa de ajuste: '+v.erros[0],'err');baixar(bk?'copia-ponto-de-luz-'+hoje()+'.json':'catalogo.json',JSON.stringify(bk?{tipo:'backup',geradoEm:hoje(),catalogo:c}:c,null,2));toast(bk?'Cópia guardada na pasta de downloads.':'Arquivo baixado! Agora faça o passo 2.','ok')}
-async function enviarArquivo(){const c=S.draft||S.pub,f=new File([JSON.stringify(c,null,2)],'catalogo.json',{type:'application/json'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'catalogo.json',text:'Arquivo atualizado da loja. É só enviar para o site.'});else exportar(false)}catch(e){if(e&&e.name!=='AbortError')exportar(false)}}
+async function enviarArquivo(){const t=JSON.stringify(S.draft||S.pub,null,2),fs=[new File([t],'catalogo.json',{type:'application/json'}),new File([t],'catalogo.txt',{type:'text/plain'})];
+ /* Alguns celulares não deixam compartilhar .json; aí vai o mesmo conteúdo em .txt */
+ try{const f=navigator.canShare&&fs.find(f=>navigator.canShare({files:[f]}));if(f)await navigator.share({files:[f]});else{baixar('catalogo.json',t);toast('O arquivo foi baixado. Mande o “catalogo.json” pelo WhatsApp para quem cuida do site.')}}catch(e){if(e&&e.name!=='AbortError'){baixar('catalogo.json',t);toast('O arquivo foi baixado. Mande o “catalogo.json” pelo WhatsApp para quem cuida do site.')}}}
 function guardarBackup(){return LS.set('backup',{em:new Date().toISOString(),catalogo:S.draft||S.pub})}
 function trocarDraft(novo,msg){const antes=S.draft;if(!guardarBackup())return;S.draft=novo;if(!salvarDraft()){S.draft=antes;return}toast(msg,'ok');atualizar()}
 async function importar(file){const er=$('#imperr');er.textContent='';try{const j=JSON.parse(await file.text()),c=j&&j.tipo==='backup'?j.catalogo:j,v=validate(c);
@@ -634,7 +645,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  case'sair':sair();break;case'prevon':S.prev=true;atualizar();scrollTo(0,0);break;case'admback':S.prev=false;if(!S.adm){location.hash='#admin';break}atualizar();break;
  case'irsec':irSecao(v);break;case'salvarloja':salvarLoja();break;case'aba':irAba(v);break;case'topo':{const r=S.adm&&!$('#adm').hidden?$('#adm'):window;r.scrollTo({top:0,behavior:'smooth'});break}
  case'alt':abrirAlt();break;case'fechalt':fecharAlt();break;case'desfazer':desfazer(v);if(S.altOpen){const el=$('#altp');if(el)el.innerHTML=altHTML()}break;
- case'pubmanualok':if(await confirmar('Você já enviou o arquivo catalogo.json no GitHub e tocou em “Commit changes”?'))concluirEnvio();break;
+ case'pubmanualok':conferirManual();break;
  case'amarca':S.am=v;adm();break;
  case'editar':dlgEditar(id);break;case'promo':dlgPromo(id);break;
  
@@ -683,11 +694,23 @@ document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='adm'){const b
 function rota(){let h='';try{h=decodeURIComponent(location.hash)}catch(e){}if(h==='#admin'){fecharProduto();S.adm?atualizar():gate()}else if(h.indexOf('#produto-')===0){if(S.ficha!==h.slice(9))mostrarProduto(h.slice(9))}
  else{fecharProduto(true);const k=h.indexOf('#categoria-')===0?h.slice(11):'';if((k===''||TEMAS[k])&&k!==S.f.cat){S.f.cat=k;rVitrine()}}}
 
+/* A primeira versão do painel dizia "Loja atualizada" sem conferir e limpava a lista. Roda uma vez por aparelho:
+   traz de volta o que ficou guardado e não está no site, para a loja revisar e enviar. Não apaga as cópias antigas. */
+async function recuperar(){const e=LS.get('enviado',null),k=LS.get('backup',null),bom=c=>c&&validate(c).ok,cat=e&&!e.ok&&bom(e.cat)?e.cat:null,bk=k&&bom(k.catalogo)?k.catalogo:null;
+ if(!cat&&!bk){LS.set('recuperado',1);return}
+ let ini;try{const r=await fetch('catalogo-inicial.json',{cache:'no-store'});ini=await r.json();if(!r.ok||!bom(ini))return}catch(x){return}
+ let novo=clone(S.pub);if(bk)novo=juntar(ini,bk,novo);if(cat)novo=juntar(ini,cat,novo);
+ if(S.draft)novo=juntar(LS.get('base',null)||cat||S.pub,S.draft,novo);
+ const antes=S.draft,n0=antes?alteracoes().length:0;S.draft=novo;const n=alteracoes().length;
+ if(n&&!salvarDraft())return;/* sem espaço para gravar: mostra agora e tenta de novo na próxima vez */
+ LS.set('base',S.pub);LS.set('recuperado',1);if(n>n0||cat&&n)S.recup=n}
+
 /* ===== 10. INICIALIZAÇÃO ===== */
 (async()=>{S.pub=await carregarPublicado();{const e=LS.get('enviado',null);/* Logo depois de enviar, o site pode demorar a mostrar a mudança: usa a cópia enviada só se o site ainda está exatamente como era antes do envio. Se o site já tem algo diferente (envio de outro aparelho), vale o site. */
- if(e&&e.cat&&e.antes&&Date.now()-e.em<15*60e3&&JSON.stringify(S.pub)===e.antes&&validate(e.cat).ok)S.pub=e.cat}
+ if(e&&e.ok&&e.cat&&e.antes&&Date.now()-e.em<15*60e3&&JSON.stringify(S.pub)===e.antes&&validate(e.cat).ok)S.pub=e.cat}
  const d=LS.get('draft',null);if(d&&Array.isArray(d.produtos)&&d.config)S.draft=d;else if(d)toast('As mudanças guardadas neste aparelho estavam com defeito e foram ignoradas.','err');
- if(S.draft){let base=LS.get('base',null);const e=LS.get('enviado',null);if(!base&&e&&e.h){try{base=JSON.parse(e.h)}catch(x){}}
+ if(!RESERVA&&!LS.get('recuperado',0))await recuperar();
+ if(S.draft){let base=LS.get('base',null);const e=LS.get('enviado',null);if(!base&&e&&e.cat)base=e.cat;
   if(base&&base.produtos&&JSON.stringify(base)!==JSON.stringify(S.pub)){LS.set('backup',{em:new Date().toISOString(),catalogo:clone(S.draft)});S.draft=juntar(base,S.draft,S.pub);LS.set('draft',S.draft)}
   LS.set('base',S.pub)}
  if(S.draft&&!naoPublicado()){S.draft=null;LS.del('draft');LS.del('base')}
