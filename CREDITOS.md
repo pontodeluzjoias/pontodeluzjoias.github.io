@@ -5,7 +5,7 @@ Todas vêm do Unsplash, com a [licença Unsplash](https://unsplash.com/license) 
 
 | Arquivo | Autor | Página |
 |---|---|---|
-| `topo.webp` | Kateryna Hliznitsova | https://unsplash.com/photos/woman-in-white-off-shoulder-shirt-wearing-silver-necklace-ceSCZzjTReg |
+| `topo.webp` | Segal Jewelry | https://unsplash.com/photos/a-close-up-of-a-person-wearing-rings-and-a-necklace-NsH-CvU0deg |
 | `cetim.webp` | Kateryna Hliznitsova | https://unsplash.com/photos/person-wearing-gold-ring-and-gold-ring-pjrPWwwYx1I |
 | `maos.webp`, `passo4.webp` | Zulfugar Karimov | https://unsplash.com/photos/hands-wearing-rings-and-a-necklace-over-a-white-shirt-m_Ay2Oy-QQo |
 | `passo1.webp` | Shoham Avisrur | https://unsplash.com/photos/close-up-of-a-womans-neck-with-diamond-necklace-and-ring-JG_xxq3g7EQ |

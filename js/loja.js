@@ -97,15 +97,15 @@ function nomeBonito(s){return String(s||'').trim().replace(/\s+/g,' ').split(' '
  return w}).join(' ')}
 /*CORE-END*/
 /* ===== 2. CATEGORIAS (veludos, frases, ilustrações) E CONTATO ===== */
-/* Cada categoria tem um tom claro próprio.
+/* Todas as categorias usam o mesmo branco, preto e dourado.
    p = botões e destaques, pd = ao passar o mouse, pl = fundo claro, pe = fundo suave. */
 const TEMAS={
- '':{nome:'Início',p:'#96525C',pd:'#7A3E48',pl:'#FCF4F1',pe:'#F7E4DF'},
- brincos:{nome:'Brincos',p:'#9A5A3C',pd:'#7C452C',pl:'#FDF4EE',pe:'#F8E3D6',titulo:'Luz perto do rosto',sub:'Dos pontos de luz discretos às argolas.'},
- colares:{nome:'Colares',p:'#96525C',pd:'#7A3E48',pl:'#FCF2F1',pe:'#F5DCDB',titulo:'O brilho no centro',sub:'Para usar sozinhos ou em camadas.'},
- aneis:{nome:'Anéis',p:'#A04A68',pd:'#823851',pl:'#FDF2F5',pe:'#F7DCE4',titulo:'Brilho na ponta dos dedos',sub:'Escolha o modelo e confira o tamanho antes de pedir.'},
- pulseiras:{nome:'Pulseiras',p:'#7D5480',pd:'#624064',pl:'#F9F3F9',pe:'#ECDFED',titulo:'Luz em movimento',sub:'Para acompanhar cada gesto.'},
- conjuntos:{nome:'Conjuntos',p:'#8A6234',pd:'#6D4C26',pl:'#FBF5EC',pe:'#F4E7D3',titulo:'Peças que já combinam',sub:'Colar, brincos e anel pensados para usar juntos.'}};
+ '':{nome:'Início',p:'#856012',pd:'#6B4C0C',pl:'#FBFAF6',pe:'#F7F2E4'},
+ brincos:{nome:'Brincos',p:'#856012',pd:'#6B4C0C',pl:'#FBFAF6',pe:'#F7F2E4',titulo:'Luz perto do rosto',sub:'Dos pontos de luz discretos às argolas.'},
+ colares:{nome:'Colares',p:'#856012',pd:'#6B4C0C',pl:'#FBFAF6',pe:'#F7F2E4',titulo:'O brilho no centro',sub:'Para usar sozinhos ou em camadas.'},
+ aneis:{nome:'Anéis',p:'#856012',pd:'#6B4C0C',pl:'#FBFAF6',pe:'#F7F2E4',titulo:'Brilho na ponta dos dedos',sub:'Escolha o modelo e confira o tamanho antes de pedir.'},
+ pulseiras:{nome:'Pulseiras',p:'#856012',pd:'#6B4C0C',pl:'#FBFAF6',pe:'#F7F2E4',titulo:'Luz em movimento',sub:'Para acompanhar cada gesto.'},
+ conjuntos:{nome:'Conjuntos',p:'#856012',pd:'#6B4C0C',pl:'#FBFAF6',pe:'#F7F2E4',titulo:'Peças que já combinam',sub:'Colar, brincos e anel pensados para usar juntos.'}};
 const CATEGORIAS=['brincos','colares','aneis','pulseiras','conjuntos'];
 const tema=k=>TEMAS[k]||TEMAS[''];
 const nomeCat=k=>tema(k).nome;

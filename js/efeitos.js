@@ -1,8 +1,8 @@
 /* =====================================================================
    Ponto de Luz Semijoias: animações
-   1. Topo: pétalas que caem, pontos de luz e fotos que se movem de leve
+   1. Topo: folhas de ouro que caem, pontos de luz e fotos que se movem de leve
    2. Véu que passa ao trocar de categoria
-   3. Pétalas ao colocar na sacola
+   3. Brilhos dourados ao colocar na sacola
    4. Leitura das fotos (fundo branco some, foto com cenário preenche)
    Quem pede "reduzir movimento" no aparelho vê tudo parado.
    ===================================================================== */
@@ -11,19 +11,20 @@ const calmo=matchMedia('(prefers-reduced-motion: reduce)'),TAU=Math.PI*2,sorteio
 const hero=document.getElementById('hero');
 
 /* ===== 1. TOPO ===== */
-/* Pétala e ponto de luz desenhados uma vez e carimbados a cada quadro (leve no celular) */
+/* Folha de ouro e ponto de luz desenhados uma vez e carimbados a cada quadro (leve no celular) */
 function carimbo(w,f){const c=document.createElement('canvas');c.width=c.height=w;const x=c.getContext('2d');x.translate(w/2,w/2);f(x,w/2);return c}
-const petala=(a,b)=>carimbo(72,(x,r)=>{const g=x.createLinearGradient(0,-r,0,r);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.beginPath();x.moveTo(0,r*.9);x.bezierCurveTo(-r*.95,r*.25,-r*.7,-r*.85,-r*.08,-r*.72);x.quadraticCurveTo(0,-r*.6,r*.08,-r*.72);x.bezierCurveTo(r*.7,-r*.85,r*.95,r*.25,0,r*.9);x.fill();x.strokeStyle='#ffffff66';x.lineWidth=1.5;x.beginPath();x.moveTo(0,r*.7);x.quadraticCurveTo(r*.08,0,0,-r*.4);x.stroke()});
-const PETALAS=[petala('#FBE4E0','#EDBDB9'),petala('#FFF1EC','#F2CFC6'),petala('#F8DCE2','#E6B3BF')];
+/* Lasquinha de folha de ouro: contorno irregular e reflexo metálico */
+const folha=ps=>carimbo(64,(x,r)=>{const g=x.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#B8862B');g.addColorStop(.35,'#E9C66E');g.addColorStop(.5,'#FFF6D8');g.addColorStop(.65,'#E0B34E');g.addColorStop(1,'#A87722');x.fillStyle=g;x.beginPath();ps.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](a*r,b*r));x.closePath();x.fill()});
+const FOLHAS=[folha([[-.7,-.2],[-.1,-.8],[.6,-.5],[.8,.2],[.1,.7],[-.5,.5]]),folha([[-.9,.1],[-.2,-.4],[.9,-.3],[.5,.3],[-.3,.4]]),folha([[-.4,-.8],[.4,-.6],[.5,.3],[0,.9],[-.5,.2]])];
 const LUZ=carimbo(96,(x,r)=>{const g=x.createRadialGradient(0,0,0,0,0,r*.5);g.addColorStop(0,'#FFF6DF');g.addColorStop(.3,'#F0CB8480');g.addColorStop(1,'#F0CB8400');x.fillStyle=g;x.fillRect(-r,-r,2*r,2*r);x.fillStyle='#E2B163';for(const a of [0,Math.PI/2]){x.save();x.rotate(a);x.beginPath();x.moveTo(-r,0);x.quadraticCurveTo(0,-r*.07,r,0);x.quadraticCurveTo(0,r*.07,-r,0);x.fill();x.restore()}});
-let tela,ctx,L=0,A=0,flores=[],luzes=[],visivel=true,rodando=false,antes=0,t=0,vento=0,mx=0;
-const nasce=(p,y)=>Object.assign(p,{x:sorteio(-.1,1.05)*L,y,z:sorteio(.45,1),g:sorteio(0,TAU),vg:sorteio(-.7,.7),v:sorteio(0,TAU),vv:sorteio(.6,1.5),b:sorteio(.3,.8),im:PETALAS[Math.random()*3|0]});
+let tela,ctx,L=0,A=0,folhas=[],luzes=[],visivel=true,rodando=false,antes=0,t=0,vento=0,mx=0;
+const nasce=(p,y)=>Object.assign(p,{x:sorteio(-.1,1.05)*L,y,z:sorteio(.45,1),g:sorteio(0,TAU),vg:sorteio(-.7,.7),v:sorteio(0,TAU),vv:sorteio(.6,1.5),b:sorteio(.3,.8),im:FOLHAS[Math.random()*3|0]});
 function medir(){if(!tela)return;const r=hero.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75);L=r.width;A=r.height;tela.width=L*d;tela.height=A*d;ctx.setTransform(d,0,0,d,0,0);
- flores=Array.from({length:L<820?13:26},()=>nasce({},Math.random()*A));luzes=Array.from({length:L<820?14:30},()=>({x:Math.random()*L,y:Math.random()*A,z:sorteio(.4,1),f:sorteio(.5,1.3),p:sorteio(0,TAU)}))}
+ folhas=Array.from({length:L<820?16:34},()=>nasce({},Math.random()*A));luzes=Array.from({length:L<820?16:34},()=>({x:Math.random()*L,y:Math.random()*A,z:sorteio(.4,1),f:sorteio(.5,1.3),p:sorteio(0,TAU)}))}
 function desenhar(dt){t+=dt;ctx.clearRect(0,0,L,A);vento*=Math.pow(.25,dt);
  for(const l of luzes){const b=Math.pow(.5+.5*Math.sin(t*l.f+l.p),5),s=38*l.z*(.5+b*.5);ctx.globalAlpha=b*.95;ctx.drawImage(LUZ,l.x-s/2-mx*10*l.z,l.y-s/2,s,s)}
- for(const p of flores){p.y+=(20+28*p.z)*dt;p.x+=(Math.sin(t*p.b+p.g)*16+10+vento*60*p.z+mx*12*p.z)*dt;p.g+=p.vg*dt;p.v+=p.vv*dt;if(p.y>A+30||p.x>L+60)nasce(p,-30);
-  const s=26*p.z;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.g);ctx.scale(.35+.65*Math.abs(Math.cos(p.v)),1);ctx.globalAlpha=.4+.5*p.z;ctx.drawImage(p.im,-s/2,-s/2,s,s);ctx.restore()}
+ for(const p of folhas){p.y+=(12+20*p.z)*dt;p.x+=(Math.sin(t*p.b+p.g)*16+10+vento*60*p.z+mx*12*p.z)*dt;p.g+=p.vg*dt;p.v+=p.vv*dt;if(p.y>A+30||p.x>L+60)nasce(p,-30);
+  const s=11*p.z,giro=Math.cos(p.v);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.g);ctx.scale(.15+.85*Math.abs(giro),1);ctx.globalAlpha=.35+.6*Math.abs(giro);ctx.drawImage(p.im,-s/2,-s/2,s,s);ctx.restore()}
  ctx.globalAlpha=1}
 function pegaTela(){const n=document.getElementById('luzes');if(n!==tela){tela=n;ctx=n&&n.getContext('2d');medir()}return !!tela}
 function quadro(q){if(!visivel||document.hidden||calmo.matches){rodando=false;return}const dt=Math.min((q-antes)/1000,.05);antes=q;if(pegaTela())desenhar(dt);requestAnimationFrame(quadro)}
@@ -33,7 +34,7 @@ new MutationObserver(ligar).observe(hero,{childList:true});
 document.addEventListener('visibilitychange',ligar);calmo.addEventListener('change',ligar);
 new ResizeObserver(()=>{if(tela){medir();if(calmo.matches)desenhar(.001)}}).observe(hero);
 hero.addEventListener('pointermove',e=>{mx=e.clientX/L*2-1},{passive:true});hero.addEventListener('pointerleave',()=>{mx=0});
-/* Rolar a página sopra as pétalas e move as fotos com data-par bem de leve */
+/* Rolar a página sopra as folhas e move as fotos com data-par bem de leve */
 const PAR=[...document.querySelectorAll('[data-par]')];let ry=scrollY,pede=false;
 function mover(){pede=false;if(calmo.matches)return;for(const i of PAR){const r=i.parentNode.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)i.style.setProperty('--par',((r.top+r.height/2-innerHeight/2)/innerHeight*-i.dataset.par).toFixed(1)+'px')}}
 addEventListener('scroll',()=>{vento=Math.max(-2,Math.min(2,vento+(scrollY-ry)*.004));ry=scrollY;if(!pede){pede=true;requestAnimationFrame(mover)}},{passive:true});mover();
@@ -50,7 +51,7 @@ async function caixinha(tm,nome,troca){const c=document.getElementById('caixinha
   await Promise.all([a.animate([{transform:'none'},{transform:'translateY(-101%)'}],{duration:620,easing:cv,fill:'both'}).finished,b.animate([{transform:'none'},{transform:'translateY(101%)'}],{duration:620,easing:cv,fill:'both'}).finished]);
  }finally{ja();c.hidden=true;[...c.children].forEach(f=>f.getAnimations().forEach(x=>x.cancel()));ocupada=false}}
 
-/* ===== 3. PÉTALAS ===== */
+/* ===== 3. BRILHOS ===== */
 function estouro(b){if(calmo.matches||!b.animate)return;const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  for(let i=0;i<14;i++){const e=document.createElement('i');e.className='estrela';e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);
   const a=sorteio(0,TAU),d=sorteio(50,150),dx=Math.cos(a)*d,dy=Math.sin(a)*d*.8;

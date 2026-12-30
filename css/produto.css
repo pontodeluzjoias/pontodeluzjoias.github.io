@@ -15,9 +15,9 @@ body.na-ficha>:is(#hero,#caixas-sec,#ofertas,#produtos,#enc-sec,.como,#infos-sec
 .fi-foto.f-branco img{padding:9%;mix-blend-mode:multiply}
 .fi-foto.f-cena img{object-fit:cover}
 .fi-palco .selos{left:16px;top:16px}.fi-palco .fav{right:12px;top:12px}
-.fi-conta{position:absolute;left:14px;bottom:14px;padding:3px 10px;border-radius:4px;background:#4a2a30cc;color:#fff;font-size:.84rem}
+.fi-conta{position:absolute;left:14px;bottom:14px;padding:3px 10px;border-radius:4px;background:#14110Dcc;color:#fff;font-size:.84rem}
 .fi-minis{display:flex;gap:10px;margin-top:12px;padding:3px;overflow-x:auto;scrollbar-width:none}
-.fi-minis button{flex:none;width:72px;height:72px;padding:0;border:1px solid var(--l);border-radius:6px;overflow:hidden;background:#F7F3EB}
+.fi-minis button{flex:none;width:72px;height:72px;padding:0;border:1px solid var(--l);border-radius:6px;overflow:hidden;background:#FAF9F6}
 .fi-minis button[aria-pressed=true]{border-color:var(--p);box-shadow:0 0 0 1px var(--p)}
 .fi-minis img{display:block;width:100%;height:100%;object-fit:contain}
 .fi-compra{display:flex;flex-direction:column;gap:12px}
@@ -39,7 +39,7 @@ body.na-ficha>:is(#hero,#caixas-sec,#ofertas,#produtos,#enc-sec,.como,#infos-sec
 .fi-acoes .lnk:hover{text-decoration:underline}.fi-acoes svg{width:19px;height:19px}
 .fi-textos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:36px 44px;margin-top:64px;padding-top:44px;border-top:1px solid var(--l)}
 .fi-bloco h2{font:400 1.6rem/1.15 var(--f-show);margin-bottom:8px}
-.fi-bloco p{max-width:60ch;font-size:1rem;line-height:1.6;color:#5E484B}.fi-desc{white-space:pre-line}
+.fi-bloco p{max-width:60ch;font-size:1rem;line-height:1.6;color:#3D3932}.fi-desc{white-space:pre-line}
 .fi-par{margin-top:72px}
 .box:has(.fi-zoom){max-width:900px;padding:56px 12px 12px}
 .fi-zoom{display:block;width:100%;max-height:80dvh;object-fit:contain}
