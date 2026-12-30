@@ -195,8 +195,8 @@ function rHero(){const k=S.f.cat,t=tema(k),c=cat().config,l=cat().produtos.filte
  $('#hero').innerHTML='<canvas id="luzes" aria-hidden="true"></canvas><div class="wrap hero-in"><div class="hero-tx"><h1>'+emPalavras(k?t.titulo:c.banner)+'</h1><p class="sub">'+esc(k?t.sub:(c.sub||''))+'</p><div class="cta">'
  +(k?'<button class="btn luz" data-act="irprod">Ver '+esc(t.nome.toLowerCase())+' ('+n+')</button><button class="btn vidro" data-act="cat" data-v="">Todas as categorias</button>'
   :'<button class="btn luz" data-act="irprod">Ver as peças</button><button class="btn vidro" data-act="irwa">'+ICO.wa+' Falar no WhatsApp</button>')+'</div></div>'
- +'<div class="hero-fotos">'+ARCO+'<div class="arco"><img src="'+(k?arte(k):'imagens/clima/topo-loja.webp')+'" alt="" width="944" height="1312"></div>'
- +(!k&&m?'<button class="medalha" data-act="det" data-id="'+m.id+'"><span><img src="'+esc(safeFoto(m.foto))+'" alt="" width="300" height="300"></span><b>'+esc(m.nome)+'</b></button>':'')+'</div></div>'}
+ +'<div class="hero-fotos">'+ARCO+'<div class="arco"><img src="'+(k?arte(k):'imagens/clima/loja-topo.webp')+'" alt="" width="944" height="1312"></div>'
+ +(!k&&m?'<button class="medalha" data-act="det" data-id="'+m.id+'"><span><img src="'+esc(safeFoto(m.foto))+'" alt="" width="300" height="300"></span><b>'+esc(m.nome)+'</b></button>':'')+(k?'':'<small class="ilus">Foto ilustrativa</small>')+'</div></div>'}
 /* Rodapé e faixa também mostram só as categorias que têm peças */
 function rCatsFixas(){const l=comPecas();document.querySelectorAll('.f-cats li').forEach(li=>{li.hidden=!l.includes(li.firstElementChild.dataset.v)});document.querySelectorAll('.faixa span').forEach(e=>{const k=CATEGORIAS.find(k=>nomeCat(k)===e.textContent);if(k)e.hidden=e.nextElementSibling.hidden=!l.includes(k)})}
 /* Categorias em arcos */
