@@ -8,13 +8,12 @@ Site da loja: catálogo por categoria, página de cada peça, sacola, cupons e p
 2. O painel tem cinco partes: **Peças**, **Nova peça**, **Promoções**, **Loja e cupons** e **Ajustes**.
 3. Cada mudança entra numa lista. Em **Salvar e atualizar a loja**, tudo vai para o site de uma vez.
 
-Banho, pedra, tamanho e garantia vazios aparecem como "A informar". Em **Peças**, o filtro **Falta informação** mostra o que completar.
+Banho, pedra, tamanho e garantia vazios não aparecem no site, e categoria sem peças também não. Em **Peças**, o filtro **Falta informação** mostra o que completar.
 O banho é um texto só, em **Loja e cupons**, e aparece em todas as peças. Preencha o banho na peça só se ela for diferente.
 Vários tamanhos: escreva `14, 16, 18` e a cliente escolhe antes de comprar.
 
 ## Antes de publicar
 
-- Apagar as peças de exemplo e cadastrar as reais, com fotos da loja.
 - Preencher pagamento, garantia e trocas e, se houver, endereço de retirada em **Loja e cupons**.
 - Em `catalogo.json`, trocar `"previa": true` por `"previa": false`.
 - Com domínio próprio, preencher `REPO_FIXO` no começo de `js/loja.js`.
@@ -29,6 +28,5 @@ Vários tamanhos: escreva `14, 16, 18` e a cliente escolhe antes de comprar.
 | `js/loja.js` | Loja, sacola e painel. Cores das categorias em `TEMAS` |
 | `js/efeitos.js` | Animações |
 | `imagens/fotos/` | Fotos reais das peças |
-| `imagens/pecas/` | Ilustrações feitas para o site (não são fotos de produtos) |
 | `imagens/logo-oficial.jpg` | Logo oficial, arquivo original da loja |
 | `imagens/logo-*.webp` | Logo oficial recortado para fundo claro e escuro |
