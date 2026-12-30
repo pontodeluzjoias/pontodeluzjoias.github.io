@@ -74,7 +74,7 @@ function validaEtapa(d,etapa,cfg){const e=validaPedido(d,cfg),r={};CAMPOS_ETAPA[
 /* Número curto do pedido, ex.: PL-1042 (gerado no aparelho da cliente) */
 function numeroPedido(usados,rnd){rnd=rnd||Math.random;usados=usados||[];for(let i=0;i<50;i++){const n='PL-'+(1000+Math.floor(rnd()*9000));if(!usados.includes(n))return n}return 'PL-'+Date.now().toString().slice(-6)}
 function mensagem(cfg,t,d,cupom,num){const L=['*Pedido'+(num?' #'+num:'')+' | '+cfg.loja+'*','','*Itens*'];
- t.linhas.forEach(l=>L.push(l.qtd+'x '+l.p.nome+(l.tam?' (tamanho '+l.tam+')':'')+' - '+brl(l.total)+(l.qtd>1?' ('+brl(l.p.precoCentavos)+' cada)':'')));
+ t.linhas.forEach(l=>L.push(l.qtd+'x '+l.p.nome+(l.tam?' (tamanho '+l.tam+')':'')+(l.p.prontaEntrega?' [pronta entrega]':' [por encomenda]')+' - '+brl(l.total)+(l.qtd>1?' ('+brl(l.p.precoCentavos)+' cada)':'')));
  L.push('','Subtotal: '+brl(t.sub));if(t.desc)L.push('Cupom '+cupom.codigo+': -'+brl(t.desc));L.push('*Total: '+brl(t.total)+'*','');
  L.push('*Cliente:* '+String(d.nome||'').trim()+' '+String(d.sobrenome||'').trim());
  if(d.modo==='Entrega')L.push('*Frete:* a combinar');if(d.modo==='Entrega')L.push('*Entrega em casa:* '+d.rua.trim()+', '+d.numero.trim()+(d.compl&&d.compl.trim()?' ('+d.compl.trim()+')':'')+' - '+d.bairro.trim()+', '+d.cidade.trim()+' - CEP '+d.cep);
@@ -97,15 +97,15 @@ function nomeBonito(s){return String(s||'').trim().replace(/\s+/g,' ').split(' '
  return w}).join(' ')}
 /*CORE-END*/
 /* ===== 2. CATEGORIAS (veludos, frases, ilustrações) E CONTATO ===== */
-/* Cada categoria é uma caixinha de joia com um veludo de cor própria.
-   p = botões e destaques, pd = ao passar o mouse, pl = fundo claro, pe = veludo escuro. */
+/* Cada categoria tem um tom claro próprio.
+   p = botões e destaques, pd = ao passar o mouse, pl = fundo claro, pe = fundo suave. */
 const TEMAS={
- '':{nome:'Início',p:'#8A5F14',pd:'#6E4A0C',pl:'#FAF4E6',pe:'#17130F'},
- brincos:{nome:'Brincos',p:'#1D6B52',pd:'#14513D',pl:'#E9F4EF',pe:'#0A2A20',titulo:'Luz perto do rosto',sub:'Dos pontos de luz discretos às argolas.'},
- colares:{nome:'Colares',p:'#2A4F92',pd:'#1E3B70',pl:'#EAF0FA',pe:'#0E1D3B',titulo:'O brilho no centro',sub:'Para usar sozinhos ou em camadas.'},
- aneis:{nome:'Anéis',p:'#8E2436',pd:'#701A29',pl:'#FAECEE',pe:'#330C14',titulo:'Brilho na ponta dos dedos',sub:'Escolha o modelo e confira o tamanho antes de pedir.'},
- pulseiras:{nome:'Pulseiras',p:'#5B3F8E',pd:'#462F70',pl:'#F1EDF9',pe:'#1F1436',titulo:'Luz em movimento',sub:'Para acompanhar cada gesto.'},
- conjuntos:{nome:'Conjuntos',p:'#8A4B1C',pd:'#6C3912',pl:'#FAF0E7',pe:'#2F1808',titulo:'Peças que já combinam',sub:'Colar, brincos e anel pensados para usar juntos.'}};
+ '':{nome:'Início',p:'#96525C',pd:'#7A3E48',pl:'#FCF4F1',pe:'#F7E4DF'},
+ brincos:{nome:'Brincos',p:'#9A5A3C',pd:'#7C452C',pl:'#FDF4EE',pe:'#F8E3D6',titulo:'Luz perto do rosto',sub:'Dos pontos de luz discretos às argolas.'},
+ colares:{nome:'Colares',p:'#96525C',pd:'#7A3E48',pl:'#FCF2F1',pe:'#F5DCDB',titulo:'O brilho no centro',sub:'Para usar sozinhos ou em camadas.'},
+ aneis:{nome:'Anéis',p:'#A04A68',pd:'#823851',pl:'#FDF2F5',pe:'#F7DCE4',titulo:'Brilho na ponta dos dedos',sub:'Escolha o modelo e confira o tamanho antes de pedir.'},
+ pulseiras:{nome:'Pulseiras',p:'#7D5480',pd:'#624064',pl:'#F9F3F9',pe:'#ECDFED',titulo:'Luz em movimento',sub:'Para acompanhar cada gesto.'},
+ conjuntos:{nome:'Conjuntos',p:'#8A6234',pd:'#6D4C26',pl:'#FBF5EC',pe:'#F4E7D3',titulo:'Peças que já combinam',sub:'Colar, brincos e anel pensados para usar juntos.'}};
 const CATEGORIAS=['brincos','colares','aneis','pulseiras','conjuntos'];
 const tema=k=>TEMAS[k]||TEMAS[''];
 const nomeCat=k=>tema(k).nome;
@@ -116,18 +116,20 @@ const arte=k=>{const p=cat().produtos.find(p=>p.categoria===k&&safeFoto(p.foto)!
 const FICHA=[['banho','Banho'],['pedra','Pedra'],['tamanho','Tamanho'],['garantia','Garantia']];
 /* O banho é o mesmo em todas as peças: vem dos dados da loja, a não ser que a peça tenha um banho próprio */
 const dado=(p,k)=>String(p[k]||(k==='banho'&&!p.exemplo&&(S.adm&&!S.prev&&S.draft||cat()).config.banho)||'').trim();
+/* Toda peça é por encomenda, a não ser que a loja marque "Pronta entrega" */
+const modoVenda=p=>p.prontaEntrega?'Pronta entrega':'Por encomenda';
 const falta=p=>FICHA.filter(x=>/^(a confirmar|a informar)?$/i.test(dado(p,x[0]))).map(x=>x[1].toLowerCase());
 const marca3=cls=>'<img class="'+cls+'" src="imagens/logo-topo-claro.webp" alt="" width="624" height="306">';
 
 /* ===== 3. ESTADO E ARMAZENAMENTO ===== */
 /* Usado só se o catalogo.json não carregar */
-const FALLBACK={"versao":1,"atualizadoEm":"","config":{"loja":"Ponto de Luz Semijoias","whatsapp":"5511986058106","instagram":"pontodeluz_semijoiaas","banner":"Elegância em cada detalhe","sub":"Escolha suas peças aqui e feche o pedido pelo WhatsApp.","fazEntrega":true,"entregaTexto":"Enviamos para todo o Brasil. Frete e prazo são combinados pelo WhatsApp.","retirada":{"endereco":"","cep":""},"pagamentos":[],"garantiaTexto":"","banho":"","banhoTexto":"","cuidados":"","beneficio":{"ativo":false,"minimoCentavos":10000,"texto":"Faltam {valor} para ganhar seu benefício!"},"previa":false},"cupons":[],"produtos":[]};
+const FALLBACK={"versao":1,"atualizadoEm":"","config":{"loja":"Ponto de Luz Semijoias","whatsapp":"5511986058106","instagram":"pontodeluz_semijoiaas","banner":"Elegância em cada detalhe","sub":"Escolha suas peças aqui e feche o pedido pelo WhatsApp.","fazEntrega":true,"entregaTexto":"Enviamos para todo o Brasil. Frete e prazo são combinados pelo WhatsApp.","retirada":{"endereco":"","cep":""},"pagamentos":[],"encomendaTexto":"Nossas peças são feitas por encomenda. Algumas podem ter pronta entrega: procure o selo na foto ou pergunte no WhatsApp.","garantiaTexto":"","banho":"","banhoTexto":"","cuidados":"","beneficio":{"ativo":false,"minimoCentavos":10000,"texto":"Faltam {valor} para ganhar seu benefício!"},"previa":false},"cupons":[],"produtos":[]};
 /* Guarda no aparelho; se o navegador bloquear, guarda só enquanto a página está aberta */
 const MEM={};let semLS=false;try{localStorage.setItem('pdl:t','1');localStorage.removeItem('pdl:t')}catch(e){semLS=true}
 const LS={get(k,d){try{const v=semLS?MEM[k]:localStorage.getItem('pdl:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
  set(k,v){try{const j=JSON.stringify(v);if(semLS)MEM[k]=j;else localStorage.setItem('pdl:'+k,j);return true}catch(e){toast('Não foi possível salvar neste aparelho (memória cheia). O que já estava salvo continua aqui.','err');return false}},
  del(k){try{if(semLS)delete MEM[k];else localStorage.removeItem('pdl:'+k)}catch(e){}}};
-const S={pub:null,draft:null,prev:false,adm:false,f:{q:'',cat:'',ord:'',banho:'',pedra:'',promo:false,fav:false,est:false,col:''},
+const S={pub:null,draft:null,prev:false,adm:false,f:{q:'',cat:'',ord:'',banho:'',pedra:'',promo:false,fav:false,est:false,pronta:false,col:''},
  cart:LS.get('cart',[]),favs:LS.get('favs',[]),cupom:null,co:Object.assign({modo:'',pag:''},LS.get('cliente',{})),lembrar:LS.get('lembrar',true),
  step:'itens',num:null,enviado:false,edit:null,nv:null,aba:(()=>{try{return sessionStorage.getItem('pdl:aba')||'prod'}catch(e){return 'prod'}})(),altOpen:false,altOk:false,nAlt:0,pq:'',dirty:false,aq:'',am:'',ftsE:[],soFalta:false};
 const $=s=>document.querySelector(s);
@@ -163,9 +165,9 @@ const COLECOES=[
  {k:'mv',nome:'Mais vendidos',f:p=>!!p.maisVendido},
  {k:'novo',nome:'Novidades',f:p=>!!p.novo}];
 const daCat=p=>!S.f.cat||p.categoria===S.f.cat;
-const limpo=()=>({q:'',cat:'',ord:'',banho:'',pedra:'',promo:false,fav:false,est:false,col:''});
+const limpo=()=>({q:'',cat:'',ord:'',banho:'',pedra:'',promo:false,fav:false,est:false,pronta:false,col:''});
 function filtrados(){const f=S.f,q=norm(f.q),col=COLECOES.find(x=>x.k===f.col);
- const l=cat().produtos.filter(p=>(!q||norm([p.nome,nomeCat(p.categoria),dado(p,'banho'),p.pedra].concat(p.tags||[]).join(' ')).includes(q))&&daCat(p)&&(!f.banho||dado(p,'banho')===f.banho)&&(!f.pedra||p.pedra===f.pedra)&&(!f.promo||emPromo(p))&&(!f.fav||S.favs.includes(p.id))&&(!f.est||p.emEstoque)&&(!col||col.f(p)));
+ const l=cat().produtos.filter(p=>(!q||norm([p.nome,nomeCat(p.categoria),dado(p,'banho'),p.pedra].concat(p.tags||[]).join(' ')).includes(q))&&daCat(p)&&(!f.banho||dado(p,'banho')===f.banho)&&(!f.pedra||p.pedra===f.pedra)&&(!f.promo||emPromo(p))&&(!f.fav||S.favs.includes(p.id))&&(!f.est||p.emEstoque)&&(!f.pronta||p.prontaEntrega)&&(!col||col.f(p)));
  if(!f.ord)l.sort((a,b)=>(b.emEstoque-a.emEstoque)||(!!b.destaque-!!a.destaque)||(!!b.maisVendido-!!a.maisVendido));
  const pr=(p,v)=>p.precoConfirmado?p.precoCentavos:v;
  if(f.ord==='menor')l.sort((a,b)=>pr(a,1e12)-pr(b,1e12));if(f.ord==='maior')l.sort((a,b)=>pr(b,-1)-pr(a,-1));
@@ -173,50 +175,52 @@ function filtrados(){const f=S.f,q=norm(f.q),col=COLECOES.find(x=>x.k===f.col);
 const imgTag=(p,w)=>'<img src="'+esc(safeFoto(p.foto))+'" alt="'+esc(p.nome)+'" loading="lazy" width="'+w+'" height="'+w+'" onerror="this.onerror=null;this.src=\''+SEMFOTO+'\';this.parentNode.classList.add(\'nofoto\')">';
 const precoHTML=p=>p.precoConfirmado?'<p class="preco">'+(emPromo(p)?'<s>'+brl(p.precoAntigoCentavos)+'</s>':'')+brl(p.precoCentavos)+'</p>':'<p class="preco consulta">Consulte o preço</p>';
 const botao=p=>!p.emEstoque?'<button class="btn alt" data-act="avise" data-id="'+p.id+'">Avise-me quando chegar</button>':!p.precoConfirmado?'<button class="btn alt" data-act="consultar" data-id="'+p.id+'">Consultar no WhatsApp</button>':opcoesTam(p).length?'<button class="btn" data-act="det" data-id="'+p.id+'">Escolher tamanho</button>':'<button class="btn" data-act="add" data-id="'+p.id+'">'+ICO.sacola+' Adicionar</button>';
+const seloModo=p=>'<span class="modo'+(p.prontaEntrega?' pronta':'')+'">'+modoVenda(p)+'</span>';
 function selos(p){const s=[];if(p.exemplo)s.push('<span class="selo ex">Exemplo</span>');if(emPromo(p))s.push('<span class="selo promo">-'+desconto(p)+'%</span>');if(p.maisVendido)s.push('<span class="selo mv">Mais vendido</span>');if(p.novo)s.push('<span class="selo novo">Novidade</span>');return s.length?'<span class="selos">'+s.join('')+'</span>':''}
 const fichaMini=p=>'<dl class="mini-ficha">'+FICHA.filter(x=>dado(p,x[0])).map(x=>'<div><dt>'+x[1]+'</dt><dd>'+esc(dado(p,x[0]))+'</dd></div>').join('')+'</dl>';
 const coracao='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.300-9.200C1.400 7.900 3.600 4.500 7 4.500c2 0 3.600 1.100 5 2.900 1.400-1.800 3-2.900 5-2.900 3.400 0 5.600 3.400 4.300 6.800-1.800 4.600-9.300 9.200-9.300 9.200z" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/></svg>';
 const favBt=p=>{const f=S.favs.includes(p.id);return '<button class="fav" data-act="fav" data-id="'+p.id+'" aria-pressed="'+f+'" aria-label="Favoritar '+esc(p.nome)+'">'+coracao+'</button>'};
 function card(p,i){const sf=safeFoto(p.foto)===SEMFOTO;
- return '<article class="card rv" style="--d:'+((i||0)%4)*80+'ms"><button class="img foto'+(sf?' nofoto':'')+'" data-act="det" data-id="'+p.id+'" aria-label="Ver detalhes de '+esc(p.nome)+'">'+imgTag(p,300)+'<i class="cint" aria-hidden="true"></i>'+selos(p)+(!p.emEstoque?'<span class="tag off">Esgotado</span>':'')+'</button>'+favBt(p)
+ return '<article class="card rv" style="--d:'+((i||0)%4)*80+'ms"><button class="img foto'+(sf?' nofoto':'')+'" data-act="det" data-id="'+p.id+'" aria-label="Ver detalhes de '+esc(p.nome)+'">'+imgTag(p,300)+((p.fotos||[]).length?'<img class="img2" src="'+esc(safeFoto(p.fotos[0]))+'" alt="" loading="lazy" width="300" height="300" onerror="this.remove()">':'')+'<i class="cint" aria-hidden="true"></i>'+selos(p)+(!p.emEstoque?'<span class="tag off">Esgotado</span>':seloModo(p))+'</button>'+favBt(p)
  +'<div class="info"><small>'+esc(nomeCat(p.categoria))+'</small><h3 data-act="det" data-id="'+p.id+'">'+esc(p.nome)+'</h3>'+fichaMini(p)+precoHTML(p)+botao(p)+'</div></article>'}
 function rNav(){const f=S.f,todos=[''].concat(comPecas()),cols=COLECOES.filter(o=>cat().produtos.some(o.f));
  $('#cats').innerHTML=todos.map(k=>'<button class="mk'+(f.cat===k&&!f.col?' on':'')+'" data-act="cat" data-v="'+k+'"'+(f.cat===k?' aria-current="true"':'')+'>'+nomeCat(k)+'</button>').join('')+cols.map(o=>'<button class="mk col'+(f.col===o.k?' on':'')+'" data-act="col" data-v="'+o.k+'">'+o.nome+'</button>').join('');
  $('#menu-cats').innerHTML=todos.map(k=>'<button class="mm'+(f.cat===k?' on':'')+'" data-act="cat" data-v="'+k+'"><i style="background:'+tema(k).pe+'"></i>'+nomeCat(k)+'</button>').join('');
  const bar=$('#cats'),on=bar.querySelector('.on');if(on)bar.scrollLeft=on.offsetLeft-bar.offsetLeft-(bar.clientWidth-on.offsetWidth)/2}
 const emPalavras=t=>esc(t).split(' ').map((w,i)=>'<span class="pal"><span style="--i:'+i+'">'+w+'</span></span>').join(' ');
-/* Topo: no início, a corrente com o ponto de luz (desenhada em js/efeitos.js); na categoria, a peça sobre o veludo */
-function rHero(){const k=S.f.cat,t=tema(k),c=cat().config,n=cat().produtos.filter(daCat).length;
+/* Topo: foto em arco com a linha dourada que se desenha; a medalha mostra uma peça da loja */
+const ARCO='<svg class="arco-l" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true"><path d="M8 516V200A192 192 0 0 1 392 200V516" pathLength="1"/><path class="brilho" d="M8 516V200A192 192 0 0 1 392 200V516" pathLength="1"/></svg>';
+function rHero(){const k=S.f.cat,t=tema(k),c=cat().config,l=cat().produtos.filter(daCat),n=l.length,m=l.find(p=>p.emEstoque&&safeFoto(p.foto)!==SEMFOTO);
  $('#hero').className='hero '+(k?'h-cat':'h-ini');
- $('#hero').innerHTML='<div class="lampada" aria-hidden="true"></div><canvas id="luzes" aria-hidden="true"></canvas>'
- +'<div class="wrap hero-in"><div class="hero-tx"><h1>'+emPalavras(k?t.titulo:c.banner)+'</h1><p class="sub">'+esc(k?t.sub:(c.sub||''))+'</p><div class="cta">'
+ $('#hero').innerHTML='<canvas id="luzes" aria-hidden="true"></canvas><div class="wrap hero-in"><div class="hero-tx"><h1>'+emPalavras(k?t.titulo:c.banner)+'</h1><p class="sub">'+esc(k?t.sub:(c.sub||''))+'</p><div class="cta">'
  +(k?'<button class="btn luz" data-act="irprod">Ver '+esc(t.nome.toLowerCase())+' ('+n+')</button><button class="btn vidro" data-act="cat" data-v="">Todas as categorias</button>'
   :'<button class="btn luz" data-act="irprod">Ver as peças</button><button class="btn vidro" data-act="irwa">'+ICO.wa+' Falar no WhatsApp</button>')+'</div></div>'
- +(k?'<div class="hero-peca"><img src="'+arte(k)+'" alt="" width="900" height="900"></div>':'')+'</div>'}
+ +'<div class="hero-fotos">'+ARCO+'<div class="arco"><img src="'+(k?arte(k):'imagens/clima/topo.webp')+'" alt="" width="900" height="1173"></div>'
+ +(!k&&m?'<button class="medalha" data-act="det" data-id="'+m.id+'"><span><img src="'+esc(safeFoto(m.foto))+'" alt="" width="300" height="300"></span><b>'+esc(m.nome)+'</b></button>':'')+(k?'':'<small class="ilus">Foto ilustrativa</small>')+'</div></div>'}
 /* Rodapé e faixa também mostram só as categorias que têm peças */
 function rCatsFixas(){const l=comPecas();document.querySelectorAll('.f-cats li').forEach(li=>{li.hidden=!l.includes(li.firstElementChild.dataset.v)});document.querySelectorAll('.faixa span').forEach(e=>{const k=CATEGORIAS.find(k=>nomeCat(k)===e.textContent);if(k)e.hidden=e.nextElementSibling.hidden=!l.includes(k)})}
-/* As caixinhas de veludo */
+/* Categorias em arcos */
 function rCaixas(){rCatsFixas();const el=$('#caixas-sec');el.hidden=!!S.f.cat;if(el.hidden)return;
  $('#caixas').innerHTML=comPecas().map((k,i)=>{const t=tema(k),n=cat().produtos.filter(p=>p.categoria===k).length;
-  return '<button class="caixa rv" style="--v:'+t.pe+';--vc:'+t.p+';--d:'+i*90+'ms" data-act="cat" data-v="'+k+'" aria-label="'+esc(t.nome)+', '+n+(n===1?' peça':' peças')+'"><img src="'+arte(k)+'" alt="" loading="lazy" width="900" height="900"><span class="caixa-tx"><b>'+esc(t.nome)+'</b><small>'+n+(n===1?' peça':' peças')+'</small></span></button>'}).join('')}
+  return '<button class="caixa rv" style="--v:'+t.pe+';--vc:'+t.p+';--d:'+i*140+'ms" data-act="cat" data-v="'+k+'"><span class="caixa-f"><img src="'+arte(k)+'" alt="" loading="lazy" width="900" height="900"></span><b>'+esc(t.nome)+'</b><small>'+n+(n===1?' peça':' peças')+'</small></button>'}).join('')}
 function rOfertas(){const l=cat().produtos.filter(p=>daCat(p)&&emPromo(p)&&p.emEstoque).sort((a,b)=>desconto(b)-desconto(a)).slice(0,12);$('#ofertas').hidden=!l.length;
  $('#oftrilho').innerHTML=l.map(card).join('');$('#oftrilho').scrollLeft=0}
 function rFiltros(){const c=cat(),f=S.f,vals=k=>[...new Set(c.produtos.filter(daCat).map(p=>dado(p,k)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')),bs=vals('banho'),ps=vals('pedra');
  if(f.banho&&!bs.includes(f.banho))f.banho='';if(f.pedra&&!ps.includes(f.pedra))f.pedra='';
- const ativos=!!(f.q||f.cat||f.ord||f.promo||f.fav||f.est||f.col||f.banho||f.pedra),sel=(id,rot,l,v)=>l.length?'<select id="'+id+'" aria-label="'+rot+'"><option value="">'+rot+': todos</option>'+l.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'';
+ const ativos=!!(f.q||f.cat||f.ord||f.promo||f.fav||f.est||f.pronta||f.col||f.banho||f.pedra),sel=(id,rot,l,v)=>l.length?'<select id="'+id+'" aria-label="'+rot+'"><option value="">'+rot+': todos</option>'+l.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'';
  $('#filtros').innerHTML='<div class="chips" role="group" aria-label="Categorias"><button class="chip'+(!f.cat?' on':'')+'" data-act="catir" data-v="">Todas</button>'+comPecas().map(k=>'<button class="chip'+(f.cat===k?' on':'')+'" data-act="catir" data-v="'+k+'">'+nomeCat(k)+'</button>').join('')+'</div>'
  +'<div class="fbar">'+sel('fbanho','Banho',bs,f.banho)+sel('fpedra','Pedra',ps,f.pedra)+'<select id="ford" aria-label="Ordenar"><option value="">Ordem da loja</option>'+[['menor','Menor preço'],['maior','Maior preço'],['desc','Maior desconto']].map(o=>'<option value="'+o[0]+'"'+(f.ord===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'
- +[['promo','Em oferta'],['est','Só disponíveis'],['fav','Favoritos']].map(o=>'<label class="tg"><input type="checkbox" data-tg="'+o[0]+'"'+(f[o[0]]?' checked':'')+'><span>'+o[1]+'</span></label>').join('')+(ativos?'<button class="lnk" data-act="limpar">Limpar filtros</button>':'')+'</div>'}
+ +[['promo','Em oferta']].concat(cat().produtos.some(p=>p.prontaEntrega)?[['pronta','Pronta entrega']]:[]).concat([['fav','Favoritos']]).map(o=>'<label class="tg"><input type="checkbox" data-tg="'+o[0]+'"'+(f[o[0]]?' checked':'')+'><span>'+o[1]+'</span></label>').join('')+(ativos?'<button class="lnk" data-act="limpar">Limpar filtros</button>':'')+'</div>'}
 /* Contatos e informações da loja. O que a loja ainda não informou some do site; só na prévia aparece como pendente. */
 function rContato(){const c=cat().config,ct=contato(c),end=!!ct.retirada.endereco,pr=!!c.previa;
  document.querySelectorAll('[data-insta]').forEach(a=>{a.hidden=!ct.instagram;a.href=instaUrl(c);a.querySelector('span').textContent='@'+ct.instagram});
  document.querySelectorAll('[data-retirada]').forEach(el=>{el.innerHTML=end?retiradaHTML(c):'';const b=el.closest('[data-bloco]');if(b)b.hidden=!end});
- $('#faixa-previa').hidden=!pr;
+ $('#faixa-previa').hidden=!pr;$('#enc-tx').textContent=c.encomendaTexto||'';$('#enc-sec').hidden=!c.encomendaTexto;
  const pg=c.pagamentos||[],it=[['Entrega',(c.fazEntrega?'<p>'+esc(c.entregaTexto||'Entregamos no seu endereço. O frete é combinado pelo WhatsApp.')+'</p>':'')+(end?'<p>Retirada em '+esc(ct.retirada.endereco)+'.</p>':''),'endereço de retirada, prazos e frete',ICO.caixa,!end],
   ['Pagamento',pg.length?'<p>'+esc(pg.join(', ').replace(/, ([^,]*)$/,' ou $1'))+'. Você combina na conversa.</p>':'','formas de pagamento e parcelamento',ICO.cartao,!pg.length],
   ['Garantia e trocas',c.garantiaTexto?'<p>'+esc(c.garantiaTexto)+'</p>':'','condições da garantia, prazo e como trocar',ICO.escudo,!c.garantiaTexto],
   ['Cuidados com a peça',c.cuidados?'<p>'+esc(c.cuidados)+'</p>':'','lista de cuidados da loja',ICO.brilho,!c.cuidados]].filter(x=>x[1]);
- $('#infos').innerHTML=it.map((x,i)=>'<article class="rv" style="--d:'+i*80+'ms">'+x[3]+'<h3>'+x[0]+'</h3>'+x[1]+'</article>').join('');$('#infos-sec').hidden=!it.length}
+ $('#infos').innerHTML=it.map((x,i)=>'<article class="rv" style="--d:'+i*80+'ms"><h3>'+x[0]+'</h3>'+x[1]+'</article>').join('');$('#infos-sec').hidden=!it.length}
 function retiradaHTML(c){const r=contato(c).retirada;return '<p class="end"><b>'+esc(r.endereco)+'</b>'+(r.cep?'<br>CEP '+esc(r.cep):'')+'</p><div class="endbt"><a class="btn alt s" href="'+esc(mapsUrl(c))+'" target="_blank" rel="noopener">'+ICO.pin+' Ver no mapa</a><button type="button" class="btn alt s" data-act="copiaend">'+ICO.copia+' Copiar endereço</button></div>'}
 /* A grade mostra 24 peças por vez */
 const POR_VEZ=24;let gradeN=POR_VEZ,gradeF='';
@@ -228,7 +232,7 @@ function rLoja(){tituloPagina();const w=waLink();$('#wa').href=w;document.queryS
  $('#cont').textContent=l.length+(l.length===1?' peça':' peças');$('#grade').innerHTML=l.length?l.slice(0,limite()).map(card).join(''):'<div class="vazio"><p><b>Nenhuma peça encontrada.</b></p><p class="hint">Limpe os filtros ou pergunte no WhatsApp se a loja tem o que você procura.</p><div class="acts"><button class="btn alt" data-act="limpar">Limpar filtros</button><button class="btn wa" data-act="irwa">Perguntar no WhatsApp</button></div></div>';
  rVerMais(l.length);$('#nfav').textContent=S.favs.length;$('#nfav').hidden=!S.favs.length;document.querySelector('[data-act=favs]').classList.toggle('on',S.f.fav);rHub();revelar()}
 function rVitrine(){aplicarTema(S.f.cat);rNav();rHero();rCaixas();rOfertas();rFiltros();rLoja();rContato()}
-/* Trocar de categoria fecha e abre a caixinha de veludo */
+/* Trocar de categoria passa um véu com o nome dela */
 function escolherCat(k,rolar){const mudou=k!==S.f.cat||!!S.ficha;S.f=Object.assign(limpo(),{ord:S.f.ord,cat:k});$('#q').value='';fecharPainel('menu');const troca=()=>{fecharProduto();if(location.hash!=='#admin')trocaEndereco(enderecoVitrine());rVitrine();if(rolar)scrollTo({top:0,behavior:'instant'})};
  if(rolar&&mudou&&window.Efeitos)Efeitos.caixinha(tema(k),nomeCat(k),troca);else troca()}
 function escolherColecao(k){sairDoProduto();S.f.col=S.f.col===k?'':k;rNav();rFiltros();rLoja();$('#produtos').scrollIntoView({behavior:'smooth'})}
@@ -260,7 +264,6 @@ function voltarDoProduto(){let h=null;try{h=history.state}catch(e){}if(h&&h.pdl&
 /* Peças que combinam: mesma categoria primeiro, depois mesmo banho ou pedra */
 function parecidos(p){const pts=x=>(x.categoria===p.categoria?3:0)+(dado(p,'banho')&&dado(x,'banho')===dado(p,'banho')?2:0)+(p.pedra&&x.pedra===p.pedra?2:0)+(x.categoria==='conjuntos'?1:0);
  return cat().produtos.filter(x=>x.id!==p.id&&x.emEstoque&&pts(x)>0).sort((a,b)=>pts(b)-pts(a)).slice(0,4)}
-const ICOFICHA={banho:'<path d="M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3z"/><path d="M9 15a3 3 0 0 0 3 3"/>',pedra:'<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.500 9L12 20l2.500-11L12 4z"/>',tamanho:'<path d="M3 8h18v8H3z"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',garantia:'<path d="M12 3l7 3v5c0 4.600-3 8-7 10-4-2-7-5.400-7-10V6z"/><path d="M9 12l2.200 2.200L15.500 10"/>'};
 function rFicha(){const p=acharProduto(S.ficha);if(!p){sairDoProduto();return}
  const k=p.categoria,cfg=cat().config,fotos=fotosDe(p),compra=p.emEstoque&&p.precoConfirmado,par=parecidos(p),tams=opcoesTam(p),end=!!contato(cfg).retirada.endereco;
  S.fotoN=Math.min(S.fotoN||0,fotos.length-1);aplicarTema(k);
@@ -270,8 +273,8 @@ function rFicha(){const p=acharProduto(S.ficha);if(!p){sairDoProduto();return}
  +(p.exemplo?'<p class="hint">Imagem ilustrativa. A foto real da peça entra pelo painel.</p>':'')
  +(fotos.length>1?'<div class="fi-minis" role="group" aria-label="Fotos da peça">'+fotos.map((f,i)=>'<button data-act="fifoto" data-v="'+i+'" aria-label="Foto '+(i+1)+' de '+fotos.length+'" aria-pressed="'+(i===S.fotoN)+'"><img src="'+esc(f)+'" alt="" width="64" height="64" onerror="this.parentNode.remove()"></button>').join('')+'</div>':'')+'</div>'
  +'<div class="fi-compra"><h1 tabindex="-1">'+esc(p.nome)+'</h1>'+precoHTML(p)+(emPromo(p)?'<p class="fi-eco">Você economiza '+brl(p.precoAntigoCentavos-p.precoCentavos)+' ('+desconto(p)+'%)</p>':'')
- +'<dl class="fi-dados">'+FICHA.filter(x=>dado(p,x[0])).map(x=>{const v=dado(p,x[0]);return '<div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round" stroke-linecap="round">'+ICOFICHA[x[0]]+'</svg><dt>'+x[1]+'</dt><dd>'+esc(v)+'</dd></div>'}).join('')+'</dl>'
- +'<p class="fi-est'+(p.emEstoque?'':' off')+'">'+(p.emEstoque?'Disponível':'Esgotada no momento')+'</p>'
+ +'<dl class="fi-dados">'+FICHA.filter(x=>dado(p,x[0])).map(x=>{const v=dado(p,x[0]);return '<div><dt>'+x[1]+'</dt><dd>'+esc(v)+'</dd></div>'}).join('')+'</dl>'
+ +'<p class="fi-est'+(p.emEstoque?'':' off')+'">'+(p.emEstoque?modoVenda(p)+(p.prontaEntrega?'':'<small>O prazo é combinado com a loja pelo WhatsApp.</small>'):'Esgotada no momento')+'</p>'
  +(compra?(tams.length?'<fieldset class="fi-tam"><legend>Escolha o tamanho</legend><div>'+tams.map(t=>'<label><input type="radio" name="fitam" value="'+esc(t)+'"'+(S.tamF===t?' checked':'')+'><span>'+esc(t)+'</span></label>').join('')+'</div><small class="err" id="fi-tamerr" role="alert"></small></fieldset>':'')
   +'<div class="fi-qtd"><span id="fi-ql">Quantidade</span><div class="qty" role="group" aria-labelledby="fi-ql"><button data-act="fimenos" aria-label="Diminuir quantidade">−</button><b id="fi-q" aria-live="polite">'+S.qtdF+'</b><button data-act="fimais" aria-label="Aumentar quantidade">+</button></div></div><button class="btn grande" data-act="comprar" data-id="'+p.id+'">Comprar agora</button><button class="btn alt grande" data-act="addficha" data-id="'+p.id+'">'+ICO.sacola+' Adicionar à sacola</button>':botao(p).replace('class="btn','class="btn grande'))
  +'<div class="fi-acoes"><button class="lnk" data-act="duvida" data-id="'+p.id+'">'+ICO.wa+' Tirar dúvida</button><button class="lnk" data-act="sharewa" data-id="'+p.id+'">'+ICO.coracao+' Indicar</button><button class="lnk" data-act="share" data-id="'+p.id+'">'+ICO.link+' Copiar link</button></div></div></div>'
@@ -424,6 +427,7 @@ function alteracoes(){if(!S.draft||!S.pub)return[];const A=[],pub=S.pub,d=S.draf
   else if(o.precoCentavos!==p.precoCentavos||o.precoConfirmado!==p.precoConfirmado)L.push('Preço: '+pr(o)+' → '+pr(p));
   else if(o.precoAntigoCentavos!==p.precoAntigoCentavos)L.push('Preço antigo mudou');
   if(o.emEstoque!==p.emEstoque)L.push(p.emEstoque?'Voltou a ficar disponível':'Marcada como esgotada');
+  if(!!o.prontaEntrega!==!!p.prontaEntrega)L.push('Agora: '+modoVenda(p).toLowerCase());
   FICHA.forEach(x=>{if((o[x[0]]||'')!==(p[x[0]]||''))L.push(x[1]+': '+(p[x[0]]||'a informar'))});if(o.foto!==p.foto||JSON.stringify(o.fotos||[])!==JSON.stringify(p.fotos||[]))L.push('Fotos alteradas');
   if(o.nome!==p.nome)L.push('Nome mudou (antes: '+o.nome+')');
   if(['categoria','descricao','tags','novo','maisVendido','destaque','exemplo'].some(k=>JSON.stringify(o[k])!==JSON.stringify(p[k])))L.push('Outros detalhes editados');
@@ -511,14 +515,14 @@ function formNovo(c){const nv=S.nv||(S.nv={cat:'',fts:[]});
  +'<div class="fld"><label for="nv_preco">Preço de venda</label><div class="rs"><span>R$</span><input id="nv_preco" class="gigante" inputmode="decimal" placeholder="0,00" autocomplete="off"></div><small class="hint">Sem preço, a cliente vê “Consulte o preço” e fala com a loja.</small><small class="err" id="nverr_preco"></small></div>'
  +'<div class="fld"><span class="lbl">Detalhes da peça</span></div>'+camposFicha('nv_',{},c)
  +blocoFotos(nv.fts,'Fotos da peça')
- +'<label class="chk grande"><input type="checkbox" id="nv_est" checked> Tenho para vender agora</label>'
+ +'<label class="chk grande"><input type="checkbox" id="nv_est" checked> À venda no site</label><label class="chk grande"><input type="checkbox" id="nv_pronta"> Pronta entrega (desmarcado: por encomenda)</label>'
  +'<details class="mais"><summary>Mais opções</summary><div class="fld"><label for="nv_desc">Descrição (aparece na página da peça)</label><textarea id="nv_desc" rows="3"></textarea></div><div class="fld"><label for="nv_antigo">Preço antigo (para mostrar desconto)</label><input id="nv_antigo" inputmode="decimal" placeholder="0,00"></div>'
  +'<label class="chk"><input type="checkbox" id="nv_novo"> Selo “Novidade”</label><label class="chk"><input type="checkbox" id="nv_mv"> Selo “Mais vendido”</label><label class="chk"><input type="checkbox" id="nv_dest"> Mostrar entre as primeiras</label><div class="fld"><label for="nv_tags">Palavras para a busca (separe com vírgula)</label><input id="nv_tags" placeholder="Ex.: coração, presente"></div></details>'
  +'<button class="btn grande destaque" type="submit">Salvar peça</button><div id="nvok" aria-live="polite"></div></form>'}
 /* Lê os campos comuns do cadastro e da edição */
 function lerPeca(pre,id,categoria){const v=i=>$('#'+pre+i).value.trim(),k=i=>$('#'+pre+i).checked,er={},nome=nomeBonito(v('nome')),tp=v('preco'),preco=tp?toCents(tp):0,ta=v('antigo'),ant=ta?toCents(ta):0;
  if(nome.length<2)er.nome='Escreva o nome da peça.';if(!CATEGORIAS.includes(categoria))er.cat='Escolha a categoria.';if(isNaN(preco))er.preco='Digite o preço assim: 89,90';else if(ta&&!(ant>preco&&preco>0))er.preco='O preço antigo precisa ser maior que o preço de venda.';
- const l=fts().slice(0,FMAX),p={id,nome,categoria,tags:v('tags').split(',').map(s=>s.trim()).filter(Boolean),precoCentavos:preco||0,precoConfirmado:preco>0,descricao:v('desc'),foto:l[0]||SEMFOTO,emEstoque:k('est'),destaque:k('dest'),novo:k('novo'),maisVendido:k('mv')};
+ const l=fts().slice(0,FMAX),p={id,nome,categoria,tags:v('tags').split(',').map(s=>s.trim()).filter(Boolean),precoCentavos:preco||0,precoConfirmado:preco>0,descricao:v('desc'),foto:l[0]||SEMFOTO,emEstoque:k('est'),prontaEntrega:k('pronta'),destaque:k('dest'),novo:k('novo'),maisVendido:k('mv')};
  FICHA.forEach(x=>p[x[0]]=v(x[0]));if(l.length>1)p.fotos=l.slice(1);if(ta&&ant>preco)p.precoAntigoCentavos=ant;return{er,p}}
 function mostraErrosPeca(f,pre,er){f.querySelectorAll('.err').forEach(x=>x.textContent='');const ks=Object.keys(er);if(!ks.length)return false;ks.forEach(k=>{const e=$('#'+pre+'err_'+k)||$('#'+(pre==='nv_'?'nverr_':'fe_')+k);if(e)e.textContent=er[k]});const a=$('#'+pre+ks[0]);if(a)a.focus();toast(er[ks[0]],'err');return true}
 function salvarNovo(){const c0=S.draft||S.pub,{er,p}=lerPeca('nv_','x',S.nv.cat);if(mostraErrosPeca($('#novoform'),'nv_',er))return;
@@ -529,7 +533,7 @@ function salvarNovo(){const c0=S.draft||S.pub,{er,p}=lerPeca('nv_','x',S.nv.cat)
 function dlgEditar(id){const c=S.draft||S.pub,p=c.produtos.find(x=>x.id===id);if(!p)return;S.edit=id;S.ftsE=fotosDe(p).filter(f=>f!==SEMFOTO);const F=(i,l,v,x)=>'<div class="fld"><label for="f_'+i+'">'+l+'</label><input id="f_'+i+'" value="'+esc(v)+'" '+(x||'')+'><small class="err" id="fe_'+i+'"></small></div>',K=(i,l,v)=>'<label class="chk"><input type="checkbox" id="f_'+i+'"'+(v?' checked':'')+'> '+l+'</label>';
  openModal('<h2>Editar peça</h2><form id="pform" novalidate>'+F('nome','Nome da peça',p.nome)
  +'<div class="g2"><div class="fld"><label for="f_cat">Categoria</label><select id="f_cat">'+CATEGORIAS.map(k=>'<option value="'+k+'"'+(p.categoria===k?' selected':'')+'>'+nomeCat(k)+'</option>').join('')+'</select><small class="err" id="fe_cat"></small></div>'+F('preco','Preço de venda (R$)',p.precoConfirmado?fromCents(p.precoCentavos):'','inputmode="decimal" placeholder="Vazio = Consulte"')+'</div>'
- +camposFicha('f_',p,c)+blocoFotos(S.ftsE,'Fotos')+K('est','Disponível para vender',p.emEstoque)
+ +camposFicha('f_',p,c)+blocoFotos(S.ftsE,'Fotos')+K('est','À venda no site',p.emEstoque)+K('pronta','Pronta entrega (desmarcado: por encomenda)',p.prontaEntrega)
  +'<details class="mais"><summary>Mais opções</summary><div class="fld"><label for="f_desc">Descrição (aparece na página da peça)</label><textarea id="f_desc" rows="3">'+esc(p.descricao)+'</textarea></div>'+F('antigo','Preço antigo (para mostrar desconto)',p.precoAntigoCentavos?fromCents(p.precoAntigoCentavos):'','inputmode="decimal"')
  +K('novo','Selo “Novidade”',p.novo)+K('mv','Selo “Mais vendido”',p.maisVendido)+K('dest','Mostrar entre as primeiras',p.destaque)+F('tags','Palavras para a busca (separe com vírgula)',(p.tags||[]).join(', '))+'</details>'
  +'<button class="btn grande destaque" type="submit">Salvar peça</button><button class="btn alt grande" type="button" data-act="close">Cancelar</button></form>','Editar peça')}
@@ -544,6 +548,7 @@ function formLoja(c){const g=c.config,b=g.beneficio,ct=contato(g),F=(i,l,v,x)=>'
  const pg=g.pagamentos||[],TA=(i,l,v,h)=>'<div class="fld"><label for="g_'+i+'">'+l+'</label><textarea id="g_'+i+'" rows="3">'+esc(v||'')+'</textarea>'+(h?'<small class="hint">'+h+'</small>':'')+'</div>',H=t=>'<h3 class="ap-sub">'+t+'</h3>';
  return '<form id="gform" novalidate>'+H('Contato')+'<div class="g2">'+F('loja','Nome da loja',g.loja)+F('whatsapp','WhatsApp dos pedidos (55 + DDD + número)',g.whatsapp,'inputmode="numeric" placeholder="5511999999999"')+'</div>'+F('insta','Instagram (sem o @)',ct.instagram,'autocapitalize="none"')
  +H('Início do site')+F('banner','Frase grande',g.banner)+F('sub','Frase menor',g.sub||'')
+ +H('Encomenda e pronta entrega')+TA('enc','Aviso sobre encomenda',g.encomendaTexto,'Aparece na página inicial. Para marcar uma peça como pronta entrega, edite a peça.')
  +H('Entrega e pagamento')+'<label class="chk"><input type="checkbox" id="g_ent"'+(g.fazEntrega?' checked':'')+'> A loja entrega ou envia</label>'+TA('entxt','Sobre a entrega (prazo, frete, regiões)',g.entregaTexto)+'<div class="g2">'+F('end','Endereço para retirada (vazio = não tem)',ct.retirada.endereco)+F('cep','CEP da retirada',ct.retirada.cep,'inputmode="numeric"')+'</div><div class="fld"><span class="lbl">Formas de pagamento</span><div class="acts">'+PAGS.map(x=>'<label class="chk"><input type="checkbox" data-pg="'+x+'"'+(pg.includes(x)?' checked':'')+'> '+x+'</label>').join('')+'</div></div>'
  +H('Banho das peças')+F('banho','Banho (igual em todas as peças)',g.banho||'')+TA('bantx','Texto do banho',g.banhoTexto,'Aparece na página de todas as peças, separado da descrição. Mude aqui uma vez e vale para todas.')
  +H('Garantia e cuidados')+TA('gar','Garantia e trocas',g.garantiaTexto,'Escreva prazo, o que cobre e como trocar. Vazio não aparece no site.')+TA('cui','Cuidados com as peças',g.cuidados)
@@ -552,7 +557,7 @@ function salvarCfg(){const v=i=>$('#g_'+i).value.trim(),er={};if(!v('loja'))er.l
  if(v('insta')&&!/^@?[A-Za-z0-9._]{1,30}$/.test(v('insta')))er.insta='Escreva só o nome do Instagram, sem espaços.';if(v('cep')&&String(v('cep')).replace(/\D/g,'').length!==8)er.cep='O CEP deve ter 8 números.';
  document.querySelectorAll('#gform .err').forEach(x=>x.textContent='');const ks=Object.keys(er);if(ks.length){ks.forEach(k=>{$('#ge_'+k).textContent=er[k]});$('#g_'+ks[0]).focus();return toast('Confira os campos destacados.','err')}
  const m=toCents(v('bmin'));if(isNaN(m))return toast('Valor mínimo do benefício inválido.','err');ensureDraft();const antes=clone(S.draft.config),cep=v('cep').replace(/\D/g,'');
- S.draft.config={...S.draft.config,loja:v('loja'),whatsapp:v('whatsapp'),banner:v('banner'),sub:v('sub'),fazEntrega:$('#g_ent').checked,entregaTexto:v('entxt'),garantiaTexto:v('gar'),banho:v('banho'),banhoTexto:v('bantx'),cuidados:v('cui'),pagamentos:[...document.querySelectorAll('#gform [data-pg]')].filter(x=>x.checked).map(x=>x.dataset.pg),instagram:v('insta').replace(/^@/,''),retirada:{endereco:v('end'),cep:cep?cep.slice(0,5)+'-'+cep.slice(5):''},beneficio:{ativo:$('#g_bat').checked,minimoCentavos:m,texto:v('btxt')||'Faltam {valor} para ganhar seu benefício!'}};
+ S.draft.config={...S.draft.config,loja:v('loja'),whatsapp:v('whatsapp'),banner:v('banner'),sub:v('sub'),fazEntrega:$('#g_ent').checked,entregaTexto:v('entxt'),encomendaTexto:v('enc'),garantiaTexto:v('gar'),banho:v('banho'),banhoTexto:v('bantx'),cuidados:v('cui'),pagamentos:[...document.querySelectorAll('#gform [data-pg]')].filter(x=>x.checked).map(x=>x.dataset.pg),instagram:v('insta').replace(/^@/,''),retirada:{endereco:v('end'),cep:cep?cep.slice(0,5)+'-'+cep.slice(5):''},beneficio:{ativo:$('#g_bat').checked,minimoCentavos:m,texto:v('btxt')||'Faltam {valor} para ganhar seu benefício!'}};
  if(!salvarDraft()){S.draft.config=antes;return}S.dirty=false;toast('Dados da loja salvos!','ok');atualizar()}
 function blocoCopia(){const b=LS.get('backup',null);return '<div class="pilha"><button class="btn alt" data-act="expbkp">Guardar uma cópia no aparelho</button><label class="btn alt" for="impf">Usar uma cópia guardada</label><input type="file" id="impf" class="escondido" accept="application/json,.json"><div id="imperr" class="err" role="alert"></div>'
  +'<button class="btn alt" data-act="bkprestore"'+(b?'':' disabled')+'>Voltar como estava antes'+(b?' ('+esc(new Date(b.em).toLocaleDateString('pt-BR'))+')':'')+'</button>'

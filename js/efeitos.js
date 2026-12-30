@@ -1,8 +1,8 @@
 /* =====================================================================
    Ponto de Luz Semijoias: animações
-   1. Topo: corrente com o ponto de luz que balança, raios do logo e luzes no ar
-   2. Caixinha de veludo que fecha e abre ao trocar de categoria
-   3. Faíscas ao colocar na sacola
+   1. Topo: pétalas que caem, pontos de luz e fotos que se movem de leve
+   2. Véu que passa ao trocar de categoria
+   3. Pétalas ao colocar na sacola
    4. Leitura das fotos (fundo branco some, foto com cenário preenche)
    Quem pede "reduzir movimento" no aparelho vê tudo parado.
    ===================================================================== */
@@ -11,63 +11,34 @@ const calmo=matchMedia('(prefers-reduced-motion: reduce)'),TAU=Math.PI*2,sorteio
 const hero=document.getElementById('hero');
 
 /* ===== 1. TOPO ===== */
-/* Desenhos prontos, feitos uma vez e carimbados a cada quadro (leve no celular) */
+/* Pétala e ponto de luz desenhados uma vez e carimbados a cada quadro (leve no celular) */
 function carimbo(w,f){const c=document.createElement('canvas');c.width=c.height=w;const x=c.getContext('2d');x.translate(w/2,w/2);f(x,w/2);return c}
-const LUZ=carimbo(64,(x,r)=>{const g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.14,'#FFF3D0');g.addColorStop(.4,'#E9C87750');g.addColorStop(1,'#E9C87700');x.fillStyle=g;x.fillRect(-r,-r,2*r,2*r)});
-const CINTILA=carimbo(160,(x,r)=>{const g=x.createRadialGradient(0,0,0,0,0,r*.42);g.addColorStop(0,'#ffffff');g.addColorStop(.3,'#FFF1C870');g.addColorStop(1,'#FFF1C800');x.fillStyle=g;x.fillRect(-r,-r,2*r,2*r);x.fillStyle='#fff';for(const a of [0,Math.PI/2]){x.save();x.rotate(a);x.beginPath();x.moveTo(-r,0);x.quadraticCurveTo(0,-r*.045,0,-r*.05);x.quadraticCurveTo(0,-r*.045,r,0);x.quadraticCurveTo(0,r*.045,0,r*.05);x.quadraticCurveTo(0,r*.045,-r,0);x.fill();x.restore()}});
-/* Dois elos (de frente e de lado), com luz vinda de cima */
-const elo=lado=>carimbo(48,(x)=>{const g=x.createLinearGradient(0,-12,0,12);g.addColorStop(0,'#FFF0C2');g.addColorStop(.45,'#D9AE55');g.addColorStop(1,'#7A5316');x.strokeStyle=g;x.lineWidth=lado?6:5;x.lineCap='round';x.beginPath();x.ellipse(0,0,17,lado?1.5:9,0,0,TAU);x.stroke()});
-const ELOS=[elo(false),elo(true)];
-const pedra=new Image();pedra.src='imagens/pedra.webp';
-/* Facetas da pedra onde a luz bate: posição (raio, ângulo), ritmo e fase */
-const FACETAS=Array.from({length:11},(_,i)=>({r:.22+.6*((i*.618)%1),a:i*2.4,f:.5+((i*.37)%1)*.9,p:i*1.7}));
-const RAIOS=Array.from({length:28},(_,i)=>({a:i/28*TAU,l:i%2?.62:1,p:i*2.1}));
-let tela,ctx,L=0,A=0,luzes=[],visivel=true,rodando=false,antes=0,t=0,ang=.32,vel=0,mx=0,forca=0,clarao=0,inicio=true;
-function medir(){if(!tela)return;cabH=document.getElementById('cab').offsetHeight;const r=hero.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75);L=r.width;A=r.height;tela.width=L*d;tela.height=A*d;ctx.setTransform(d,0,0,d,0,0);
- const n=Math.round(Math.min(90,L*A/11000));luzes=Array.from({length:n},()=>({x:Math.random()*L,y:Math.random()*A,z:sorteio(.25,1),f:sorteio(.3,1.3),p:sorteio(0,TAU),vx:sorteio(-3,3),vy:sorteio(-5,-1)}))}
-const soma=(im,x,y,s,al)=>{if(al<=.01)return;ctx.globalAlpha=al;ctx.drawImage(im,x-s/2,y-s/2,s,s)};
-function corrente(ax,ay,bx,by,sentido){/* metade da corrente: da borda do topo até a argola */
- const cx=ax+(bx-ax)*.28,cy=by*.92+ay*.08,pas=11,pt=u=>{const v=1-u;return[v*v*ax+2*v*u*cx+u*u*bx,v*v*ay+2*v*u*cy+u*u*by]};
- let [px,py]=pt(0),ac=0,k=0;const M=260;for(let i=1;i<=M;i++){const [x,y]=pt(i/M);ac+=Math.hypot(x-px,y-py);if(ac>=pas){ac-=pas;const a=Math.atan2(y-py,x-px),im=ELOS[k%2];k++;
-   const br=.5+.5*Math.sin(i*.09*sentido-t*1.1+ang*9);ctx.globalAlpha=(.72+.28*br)*Math.min(1,Math.max(.16,(y-cabH*.72)/(cabH*.5)));ctx.setTransform(ctx.getTransform().translate(x,y).rotate(a*180/Math.PI));ctx.drawImage(im,-10.5,-10.5,21,21);ctx.setTransform(base);
-   if(br>.985&&k%3===0&&y>cabH)brilhos.push([x,y])}px=x;py=y}}
-let base,brilhos=[],cabH=76;
-function desenhar(dt){t+=dt;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;base=ctx.getTransform();ctx.clearRect(0,0,L,A);
- ctx.globalCompositeOperation='lighter';
- for(const p of luzes){p.x+=(p.vx-mx*14*p.z)*dt;p.y+=p.vy*p.z*dt;if(p.y<-10)p.y=A+10;if(p.x<-10)p.x=L+10;if(p.x>L+10)p.x=-10;const b=Math.pow(.5+.5*Math.sin(t*p.f+p.p),3);soma(LUZ,p.x,p.y,(4+p.z*13)*(.7+b*.6),.12+b*.75*p.z);if(b>.94&&p.z>.82)soma(CINTILA,p.x,p.y,34*p.z,(b-.94)*14)}
- if(!inicio||!pedra.complete||!pedra.naturalWidth)return;
- const cel=L<=820,ax=cel?L*.5:Math.min(L*.72,L/2+330),R=cel?Math.min(82,A*.115):Math.min(128,A*.165),comp=cel?A*.315:A*.47;
- /* pêndulo com atrito; o mouse e a rolagem empurram */
- vel+=(-ang*5.2+forca)*dt;vel*=Math.pow(.42,dt);ang+=vel*dt;forca*=Math.pow(.02,dt);const an=ang+Math.sin(t*.8)*.012;
- const giro=comp*1.5,bx=ax+Math.sin(an)*giro*.5,by=comp-R-10+(1-Math.cos(an))*giro*.4;
- const px=bx+Math.sin(an)*(R+12),py=by+Math.cos(an)*(R+12);
- hero.style.setProperty('--lx',(px/L*100).toFixed(2)+'%');hero.style.setProperty('--ly',(py/A*100).toFixed(2)+'%');
- clarao*=Math.pow(.12,dt);
- /* raios do logo, atrás da pedra */
- for(const r of RAIOS){const f=.35+.65*Math.pow(.5+.5*Math.sin(t*.7+r.p),2),c=R*(1.3+r.l*(1.05+f*.75)+clarao*1.3),a=r.a+an*.6,cs=Math.cos(a),sn=Math.sin(a),i=R*1.2,m=i+(c-i)*.3,w=1.5;
-  const g=ctx.createLinearGradient(px+cs*i,py+sn*i,px+cs*c,py+sn*c);g.addColorStop(0,'#F6E2A800');g.addColorStop(.3,'#F6E2A8');g.addColorStop(1,'#D9AE5500');ctx.globalAlpha=Math.min(1,.22+f*.5+clarao);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(px+cs*i,py+sn*i);ctx.lineTo(px+cs*m-sn*w,py+sn*m+cs*w);ctx.lineTo(px+cs*c,py+sn*c);ctx.lineTo(px+cs*m+sn*w,py+sn*m-cs*w);ctx.fill()}
- soma(LUZ,px,py,R*6.2,.32+clarao*.5);
- ctx.globalCompositeOperation='source-over';brilhos=[];const ab=cel?L*.42:Math.min(L*.21,310);corrente(ax-ab,-14,bx,by,1);corrente(ax+ab,-14,bx,by,-1);
- /* argola e pedra */
- ctx.globalAlpha=1;ctx.strokeStyle='#E2BA66';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(bx+Math.sin(an)*5,by+Math.cos(an)*5,6,9,-an,0,TAU);ctx.stroke();
- ctx.save();ctx.translate(px,py);ctx.rotate(-an);ctx.drawImage(pedra,-R*1.06,-R*1.06,R*2.12,R*2.12);ctx.restore();
- ctx.globalCompositeOperation='lighter';
- for(const f of FACETAS){const b=Math.pow(Math.max(0,Math.sin(t*f.f+f.p+an*16)),14)+clarao*.6,a=f.a-an;soma(CINTILA,px+Math.cos(a)*f.r*R,py+Math.sin(a)*f.r*R,R*(.7+f.r*.9),Math.min(1,b))}
- for(const [x,y] of brilhos)soma(CINTILA,x,y,30,.8);
- ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
-function pegaTela(){const n=document.getElementById('luzes');if(n!==tela){tela=n;ctx=n&&n.getContext('2d');inicio=hero.classList.contains('h-ini');if(!inicio){hero.style.setProperty('--lx','72%');hero.style.setProperty('--ly','48%')}medir()}return !!tela}
+const petala=(a,b)=>carimbo(72,(x,r)=>{const g=x.createLinearGradient(0,-r,0,r);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.beginPath();x.moveTo(0,r*.9);x.bezierCurveTo(-r*.95,r*.25,-r*.7,-r*.85,-r*.08,-r*.72);x.quadraticCurveTo(0,-r*.6,r*.08,-r*.72);x.bezierCurveTo(r*.7,-r*.85,r*.95,r*.25,0,r*.9);x.fill();x.strokeStyle='#ffffff66';x.lineWidth=1.5;x.beginPath();x.moveTo(0,r*.7);x.quadraticCurveTo(r*.08,0,0,-r*.4);x.stroke()});
+const PETALAS=[petala('#FBE4E0','#EDBDB9'),petala('#FFF1EC','#F2CFC6'),petala('#F8DCE2','#E6B3BF')];
+const LUZ=carimbo(96,(x,r)=>{const g=x.createRadialGradient(0,0,0,0,0,r*.5);g.addColorStop(0,'#FFF6DF');g.addColorStop(.3,'#F0CB8480');g.addColorStop(1,'#F0CB8400');x.fillStyle=g;x.fillRect(-r,-r,2*r,2*r);x.fillStyle='#E2B163';for(const a of [0,Math.PI/2]){x.save();x.rotate(a);x.beginPath();x.moveTo(-r,0);x.quadraticCurveTo(0,-r*.07,r,0);x.quadraticCurveTo(0,r*.07,-r,0);x.fill();x.restore()}});
+let tela,ctx,L=0,A=0,flores=[],luzes=[],visivel=true,rodando=false,antes=0,t=0,vento=0,mx=0;
+const nasce=(p,y)=>Object.assign(p,{x:sorteio(-.1,1.05)*L,y,z:sorteio(.45,1),g:sorteio(0,TAU),vg:sorteio(-.7,.7),v:sorteio(0,TAU),vv:sorteio(.6,1.5),b:sorteio(.3,.8),im:PETALAS[Math.random()*3|0]});
+function medir(){if(!tela)return;const r=hero.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75);L=r.width;A=r.height;tela.width=L*d;tela.height=A*d;ctx.setTransform(d,0,0,d,0,0);
+ flores=Array.from({length:L<820?13:26},()=>nasce({},Math.random()*A));luzes=Array.from({length:L<820?14:30},()=>({x:Math.random()*L,y:Math.random()*A,z:sorteio(.4,1),f:sorteio(.5,1.3),p:sorteio(0,TAU)}))}
+function desenhar(dt){t+=dt;ctx.clearRect(0,0,L,A);vento*=Math.pow(.25,dt);
+ for(const l of luzes){const b=Math.pow(.5+.5*Math.sin(t*l.f+l.p),5),s=38*l.z*(.5+b*.5);ctx.globalAlpha=b*.95;ctx.drawImage(LUZ,l.x-s/2-mx*10*l.z,l.y-s/2,s,s)}
+ for(const p of flores){p.y+=(20+28*p.z)*dt;p.x+=(Math.sin(t*p.b+p.g)*16+10+vento*60*p.z+mx*12*p.z)*dt;p.g+=p.vg*dt;p.v+=p.vv*dt;if(p.y>A+30||p.x>L+60)nasce(p,-30);
+  const s=26*p.z;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.g);ctx.scale(.35+.65*Math.abs(Math.cos(p.v)),1);ctx.globalAlpha=.4+.5*p.z;ctx.drawImage(p.im,-s/2,-s/2,s,s);ctx.restore()}
+ ctx.globalAlpha=1}
+function pegaTela(){const n=document.getElementById('luzes');if(n!==tela){tela=n;ctx=n&&n.getContext('2d');medir()}return !!tela}
 function quadro(q){if(!visivel||document.hidden||calmo.matches){rodando=false;return}const dt=Math.min((q-antes)/1000,.05);antes=q;if(pegaTela())desenhar(dt);requestAnimationFrame(quadro)}
-function ligar(){if(calmo.matches){ang=0;if(pegaTela())desenhar(.001);return}if(rodando||!visivel||document.hidden)return;rodando=true;antes=performance.now();requestAnimationFrame(quadro)}
+function ligar(){if(calmo.matches){if(pegaTela())desenhar(.001);return}if(rodando||!visivel||document.hidden)return;rodando=true;antes=performance.now();requestAnimationFrame(quadro)}
 new IntersectionObserver(es=>{visivel=es[es.length-1].isIntersecting;ligar()}).observe(hero);
 new MutationObserver(ligar).observe(hero,{childList:true});
-pedra.onload=ligar;document.addEventListener('visibilitychange',ligar);calmo.addEventListener('change',ligar);
+document.addEventListener('visibilitychange',ligar);calmo.addEventListener('change',ligar);
 new ResizeObserver(()=>{if(tela){medir();if(calmo.matches)desenhar(.001)}}).observe(hero);
-let ux=null;hero.addEventListener('pointermove',e=>{const x=e.clientX/L*2-1;if(ux!=null)forca=Math.max(-5,Math.min(5,forca+(x-ux)*26));ux=x;mx=x},{passive:true});
-hero.addEventListener('pointerleave',()=>{ux=null;mx=0});
-hero.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))clarao=1});
-let ry=scrollY;addEventListener('scroll',()=>{forca=Math.max(-3,Math.min(3,forca+(scrollY-ry)*.012));ry=scrollY},{passive:true});
+hero.addEventListener('pointermove',e=>{mx=e.clientX/L*2-1},{passive:true});hero.addEventListener('pointerleave',()=>{mx=0});
+/* Rolar a página sopra as pétalas e move as fotos com data-par bem de leve */
+const PAR=[...document.querySelectorAll('[data-par]')];let ry=scrollY,pede=false;
+function mover(){pede=false;if(calmo.matches)return;for(const i of PAR){const r=i.parentNode.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)i.style.setProperty('--par',((r.top+r.height/2-innerHeight/2)/innerHeight*-i.dataset.par).toFixed(1)+'px')}}
+addEventListener('scroll',()=>{vento=Math.max(-2,Math.min(2,vento+(scrollY-ry)*.004));ry=scrollY;if(!pede){pede=true;requestAnimationFrame(mover)}},{passive:true});mover();
 
-/* ===== 2. CAIXINHA ===== */
+/* ===== 2. VÉU ===== */
 let ocupada=false;
 async function caixinha(tm,nome,troca){const c=document.getElementById('caixinha');if(calmo.matches||ocupada||!c.animate){troca();return}
  ocupada=true;let foi=false;const ja=()=>{if(!foi){foi=true;troca()}};
@@ -79,7 +50,7 @@ async function caixinha(tm,nome,troca){const c=document.getElementById('caixinha
   await Promise.all([a.animate([{transform:'none'},{transform:'translateY(-101%)'}],{duration:620,easing:cv,fill:'both'}).finished,b.animate([{transform:'none'},{transform:'translateY(101%)'}],{duration:620,easing:cv,fill:'both'}).finished]);
  }finally{ja();c.hidden=true;[...c.children].forEach(f=>f.getAnimations().forEach(x=>x.cancel()));ocupada=false}}
 
-/* ===== 3. FAÍSCAS ===== */
+/* ===== 3. PÉTALAS ===== */
 function estouro(b){if(calmo.matches||!b.animate)return;const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  for(let i=0;i<14;i++){const e=document.createElement('i');e.className='estrela';e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);
   const a=sorteio(0,TAU),d=sorteio(50,150),dx=Math.cos(a)*d,dy=Math.sin(a)*d*.8;

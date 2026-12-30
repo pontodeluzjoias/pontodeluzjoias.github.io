@@ -6,28 +6,28 @@
    ===================================================================== */
 @font-face{font-family:Italiana;src:url(../fontes/italiana.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Figtree;src:url(../fontes/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-@property --p{syntax:'<color>';inherits:true;initial-value:#8A5F14}
-@property --pd{syntax:'<color>';inherits:true;initial-value:#6E4A0C}
-@property --pe{syntax:'<color>';inherits:true;initial-value:#17130F}
-@property --pl{syntax:'<color>';inherits:true;initial-value:#FAF4E6}
+@property --p{syntax:'<color>';inherits:true;initial-value:#96525C}
+@property --pd{syntax:'<color>';inherits:true;initial-value:#7A3E48}
+@property --pe{syntax:'<color>';inherits:true;initial-value:#F7E4DF}
+@property --pl{syntax:'<color>';inherits:true;initial-value:#FCF4F1}
 :root{
-  --p:#8A5F14;        /* destaque (dourado escuro, bom para texto) */
-  --pd:#6E4A0C;       /* destaque ao passar o mouse */
-  --pl:#FAF4E6;       /* dourado bem claro (fundos) */
-  --pe:#17130F;       /* veludo escuro */
+  --p:#96525C;        /* destaque (rosa antigo, bom para texto) */
+  --pd:#7A3E48;       /* destaque ao passar o mouse */
+  --pl:#FCF4F1;       /* rosa bem claro (fundos) */
+  --pe:#F7E4DF;       /* rosa suave */
   --ouro:#D9AE55;     /* dourado do logo */
   --ouroc:#F6E2A8;    /* brilho */
-  --tinta:#17130F;    /* preto do logo */
+  --tinta:#6A3A43;    /* vinho rosado dos botões */
   --bg:#ffffff;
   --card:#ffffff;
-  --t:#1E1914;        /* texto */
-  --m:#6A6158;        /* texto secundário */
-  --l:#E6E0D6;        /* linhas */
+  --t:#3A282B;        /* texto */
+  --m:#75605F;        /* texto secundário */
+  --l:#F0E2DE;        /* linhas */
   --ok:#1d7a4c;
   --er:#b3261e;
   --wa:#167C43;
-  --r:8px;
-  --sh:0 2px 6px #17130f0d,0 14px 34px #17130f1a;
+  --r:18px;
+  --sh:0 2px 6px #6a3a430d,0 14px 34px #6a3a431a;
   --f-titulo:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-texto:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-show:Italiana,"Didot","Bodoni MT",Georgia,serif;
