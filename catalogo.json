@@ -29,6 +29,31 @@
   "cupons": [],
   "produtos": [
     {
+      "id": "brinco-cravejado-com-pedra",
+      "nome": "Brinco cravejado com pedra",
+      "categoria": "brincos",
+      "tags": [],
+      "precoCentavos": 8000,
+      "precoConfirmado": true,
+      "descricao": "",
+      "foto": "imagens/fotos/brinco-cravejado-com-pedra-myapgk8a.jpg",
+      "emEstoque": true,
+      "prontaEntrega": false,
+      "destaque": false,
+      "novo": false,
+      "maisVendido": false,
+      "banho": "",
+      "pedra": "Sim",
+      "tamanho": "7,3mm",
+      "garantia": "Sim",
+      "fotos": [
+        "imagens/fotos/brinco-cravejado-com-pedra-myapglz7-2.jpg",
+        "imagens/fotos/brinco-cravejado-com-pedra-myapgnkl-3.jpg",
+        "imagens/fotos/brinco-cravejado-com-pedra-myapgp57-4.jpg",
+        "imagens/fotos/brinco-cravejado-com-pedra-myapgqt3-5.jpg"
+      ]
+    },
+    {
       "id": "choker-em-v-luz",
       "nome": "Choker em V Luz",
       "categoria": "colares",
